@@ -102,3 +102,27 @@ export async function remover(ref: string) {
   if (fotos.results.length) await FOTOS.delete(fotos.results.map((f) => f.chave));
   await DB.batch([DB.prepare("DELETE FROM fotos WHERE ref = ?").bind(ref), DB.prepare("DELETE FROM imoveis WHERE ref = ?").bind(ref)]);
 }
+
+// Cria uma cópia de um imóvel (nova referência, como rascunho). As fotos do R2 são copiadas com chave nova,
+// para que excluir uma foto em um anúncio não apague a do outro.
+export async function duplicar(ref: string): Promise<Registro | null> {
+  const { DB, FOTOS } = await ambiente();
+  const l = await DB.prepare("SELECT status, publico, privado FROM imoveis WHERE ref = ?").bind(ref).first<{ status: StatusImovel; publico: string; privado: string }>();
+  if (!l) return null;
+  const pub = JSON.parse(l.publico) as Imovel;
+  const priv = { ...JSON.parse(l.privado), status: "Rascunho" } as DadosPrivados;
+  const nova = await proximaRef();
+  const imagens: string[] = [];
+  for (const src of pub.imagens) {
+    const m = src.match(/^\/midia\/(imoveis\/GG-\d{4,6}\/[\w-]+\.(jpg|png|webp))$/);
+    if (!m) { imagens.push(src); continue; }
+    const obj = await FOTOS.get(m[1]);
+    if (!obj) continue;
+    const corpo = await obj.arrayBuffer();
+    const chave = `imoveis/${nova}/${crypto.randomUUID()}.${m[2]}`;
+    await FOTOS.put(chave, corpo, { httpMetadata: { contentType: obj.httpMetadata?.contentType ?? "image/jpeg", cacheControl: "public, max-age=31536000, immutable" } });
+    await DB.prepare("INSERT INTO fotos (chave, ref, bytes) VALUES (?, ?, ?)").bind(chave, nova, corpo.byteLength).run();
+    imagens.push(`/midia/${chave}`);
+  }
+  return salvar({ pub: { ...pub, ref: nova, slug: "", titulo: `${pub.titulo} (cópia)`, imagens }, priv });
+}

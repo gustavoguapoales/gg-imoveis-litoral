@@ -111,9 +111,9 @@ function Campo({ id, rotulo, children, largo }: { id: string; rotulo: string; ch
 }
 
 // ---------- Ficha do imóvel (editar / novo) ----------
-function Ficha({ inicial, novo, baseSite, siteHash, servidor, aoSalvar, aoExcluir, aoFechar }: {
+function Ficha({ inicial, novo, baseSite, siteHash, servidor, aoSalvar, aoExcluir, aoDuplicar, aoFechar }: {
   inicial: Registro; novo: boolean; baseSite: string; siteHash?: boolean; servidor?: boolean;
-  aoSalvar: (r: Registro, acao?: "publicar" | "retirar") => Promise<string | null>; aoExcluir: (r: Registro) => Promise<string | null>; aoFechar: () => void;
+  aoSalvar: (r: Registro, acao?: "publicar" | "retirar") => Promise<string | null>; aoExcluir: (r: Registro) => Promise<string | null>; aoDuplicar?: (r: Registro) => Promise<string | null>; aoFechar: () => void;
 }) {
   const [r, setR] = useState<Registro>(inicial);
   const [erro, setErro] = useState("");
@@ -310,6 +310,11 @@ function Ficha({ inicial, novo, baseSite, siteHash, servidor, aoSalvar, aoExclui
           ) : (
             <button type="button" onClick={() => setConfirmarExclusao(true)} className="text-xs font-medium text-rose-700 underline">Excluir imóvel</button>
           ))}
+          {!novo && aoDuplicar && !confirmarExclusao && (
+            <button type="button" disabled={!!ocupado} title="Cria um rascunho igual (com nova referência e cópia das fotos). Salve antes as alterações que quiser levar."
+              onClick={async () => { setErro(""); setOcupado("Duplicando imóvel…"); const f = await aoDuplicar(r); setOcupado(""); if (f) setErro(f); }}
+              className="text-xs font-medium text-mar underline disabled:opacity-50">Duplicar imóvel</button>
+          )}
           {ocupado ? <p className="basis-full text-sm text-mar sm:basis-auto sm:flex-1" role="status">{ocupado}</p> : erro ? <p className="basis-full text-sm text-rose-700 sm:basis-auto sm:flex-1" role="alert">{erro}</p> : (
             <p className="basis-full text-xs text-cinza sm:basis-auto sm:flex-1">
               {noSite && !novo ? <a href={linkSite} target="_blank" rel="noopener" className="text-mar underline">Ver anúncio no site</a>
@@ -459,6 +464,20 @@ export function PainelApp({ imoveis = [], privados = {}, baseSite, siteHash, ser
     return null;
   }
 
+  async function duplicar(r: Registro): Promise<string | null> {
+    try {
+      const resp = await fetch(`/api/painel/imoveis/duplicar/?ref=${encodeURIComponent(r.pub.ref)}`, { method: "POST" });
+      const json = (await resp.json()) as { registro?: Registro; erro?: string };
+      if (!resp.ok || !json.registro) return json.erro ?? "Não foi possível duplicar.";
+      guardar([json.registro, ...lista]);
+      setAberto({ r: json.registro, novo: false });
+      avisar(`Cópia criada: Ref ${json.registro.pub.ref} (rascunho). Ajuste o que mudar e publique.`);
+      return null;
+    } catch {
+      return "Não foi possível duplicar. Verifique a internet e tente de novo.";
+    }
+  }
+
   async function excluir(r: Registro): Promise<string | null> {
     if (servidor) {
       try {
@@ -601,7 +620,7 @@ export function PainelApp({ imoveis = [], privados = {}, baseSite, siteHash, ser
         </p>}
       </main>
 
-      {aberto && <Ficha key={JSON.stringify(aberto.r)} inicial={aberto.r} novo={aberto.novo} baseSite={baseSite} siteHash={siteHash} servidor={!!servidor} aoSalvar={salvar} aoExcluir={excluir} aoFechar={() => setAberto(null)} />}
+      {aberto && <Ficha key={JSON.stringify(aberto.r)} inicial={aberto.r} novo={aberto.novo} baseSite={baseSite} siteHash={siteHash} servidor={!!servidor} aoSalvar={salvar} aoExcluir={excluir} aoDuplicar={servidor ? duplicar : undefined} aoFechar={() => setAberto(null)} />}
       {aviso && (<div role="status" className="fixed bottom-6 left-1/2 z-[60] -translate-x-1/2 rounded-full bg-tinta px-5 py-3 text-sm font-medium text-white shadow-lg">{aviso}</div>)}
     </div>
   );
