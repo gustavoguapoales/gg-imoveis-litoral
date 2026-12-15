@@ -81,5 +81,22 @@ WhatsApp (13) 99777-1730. Atende Santos, São Vicente, Praia Grande, Guarujá, M
   projeto de **4 casas, R$ 550 mil cada** (na fundação; drone + IA em `previa/divulgacao/4-casas-550mil/`). Faltam bairro, cidade e metragens.
 - Pendências: Search Console e Perfil da Empresa no Google;
   trocar a senha do painel, porque ela foi digitada no chat.
+
+## Lista de melhorias até o fim de 2026 (combinado em 15/12/2026; marcar [x] ao concluir)
+O Gustavo vai completando aos poucos. Lembrar dele no início das sessões do que falta.
+- [ ] Google Search Console (falta o Gustavo mandar o código google-site-verification)
+- [ ] Perfil da Empresa no Google / Maps
+- [ ] Páginas por cidade (Santos, São Vicente, Praia Grande, Guarujá, Mongaguá, Itanhaém)
+- [ ] Seção "Sobre o Gustavo" (falta foto profissional + 3–4 dados: tempo de atuação, cidades que conhece etc.)
+- [ ] Depoimentos de clientes (2–3, com autorização)
+- [ ] Vídeo de drone próprio na abertura do site
+- [ ] Simulador de financiamento
+- [ ] Mapa na busca (localização aproximada, sem endereço)
+- [ ] "Avise-me de novos imóveis" (cliente deixa WhatsApp + o que procura)
+- [ ] Títulos diferentes para os 3 aptos de Mongaguá (GG-0203/0204/0205)
+- [ ] Trocar a senha do painel
+- [ ] Planilhas automáticas (precisa configuração no Google junto com o Gustavo)
+- [ ] (opcional) "Anunciar imóvel" criar rascunho "Aguardando avaliação" no painel, com fotos
+
 - Ideias combinadas: qualificação de clientes antes do WhatsApp, planilhas por cliente (Google Sheets),
   lembretes da faculdade (Google Agenda e Classroom pelo Gmail).
