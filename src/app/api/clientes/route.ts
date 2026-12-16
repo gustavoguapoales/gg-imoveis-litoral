@@ -2,6 +2,7 @@
 // Os dados do imóvel vêm do banco (pela referência), nunca do navegador.
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { NO_SITE } from "@/data/privado-demo";
+import { REF_RE } from "@/lib/referencia";
 
 const texto = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 const brl = (n: number) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
@@ -20,7 +21,7 @@ export async function POST(req: Request) {
   const recentes = await env.DB.prepare("SELECT count(*) AS n FROM clientes WHERE ip = ? AND em > datetime('now', '-1 hour')").bind(ip).first<{ n: number }>();
   if ((recentes?.n ?? 0) >= 10) return Response.json({ ok: true }); // excesso: ignora em silêncio
 
-  const ref = /^GG-\d{4,6}$/.test(texto(d.ref, 12)) ? texto(d.ref, 12) : "";
+  const ref = REF_RE.test(texto(d.ref, 12)) ? texto(d.ref, 12) : "";
   let imovel = "", bairro = texto(d.bairro, 80), cidade = texto(d.cidade, 60), valor = "", finalidade = "";
   if (ref) {
     const l = await env.DB.prepare(`SELECT publico FROM imoveis WHERE ref = ? AND status IN (${NO_SITE.map(() => "?").join(",")})`)

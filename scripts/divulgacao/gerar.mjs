@@ -1,7 +1,7 @@
 // Gera material de divulgação de um imóvel publicado: post (4:5), story (9:16), reel (vídeo 9:16) e legenda.
 // Usa os dados e fotos do próprio site (banco D1 + fotos públicas) e a identidade visual da GG Imóveis Litoral.
 //
-// Uso: node scripts/divulgacao/gerar.mjs GG-0157 [pasta-de-saida]
+// Uso: node scripts/divulgacao/gerar.mjs ITA0001 [pasta-de-saida]
 // Requer: wrangler com acesso à conta (CLOUDFLARE_API_TOKEN), ffmpeg e Playwright.
 
 import { execFileSync } from "node:child_process";
@@ -16,7 +16,7 @@ const WHATS = "(13) 99777-1730";
 const RAIZ = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../..");
 
 const ref = process.argv[2];
-if (!/^GG-\d{4,6}$/.test(ref ?? "")) throw new Error("Informe a referência, ex.: GG-0157");
+if (!/^(?:GG-\d{4,6}|(?:SAN|SAO|PRA|GUA|MON|ITA)\d{4,6})$/.test(ref ?? "")) throw new Error("Informe a referência, ex.: ITA0001");
 const saida = path.resolve(process.argv[3] ?? path.join(RAIZ, "previa", "divulgacao", ref));
 mkdirSync(saida, { recursive: true });
 

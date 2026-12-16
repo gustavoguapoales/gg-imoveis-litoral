@@ -5,6 +5,7 @@
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import type { Imovel } from "@/data/imoveis";
 import { NO_SITE, type DadosPrivados, type StatusImovel } from "@/data/privado-demo";
+import { CHAVE_FOTO_RE, proximaRefDe, refDaCidade } from "@/lib/referencia";
 
 export type Registro = { pub: Imovel; priv: DadosPrivados };
 
@@ -61,6 +62,11 @@ function gerarSlug(p: Imovel): string {
 export async function salvar(r: Registro): Promise<Registro> {
   const { DB } = await ambiente();
   const { status, ...privado } = r.priv;
+  // A Ref começa com as letras da cidade. Se a cidade de um imóvel novo ou rascunho mudar, ele ganha a Ref da nova cidade.
+  if (!refDaCidade(r.pub.ref, r.pub.cidade)) {
+    const atual = await DB.prepare("SELECT status FROM imoveis WHERE ref = ?").bind(r.pub.ref).first<{ status: string }>();
+    if (!atual || atual.status === "Rascunho") r = await trocarRef(r, await proximaRef(r.pub.cidade), !!atual);
+  }
   const existente = await DB.prepare("SELECT slug, status FROM imoveis WHERE ref = ?").bind(r.pub.ref).first<{ slug: string; status: string }>();
   // O endereço (slug) acompanha o título enquanto o imóvel é Rascunho; depois de publicado fica fixo (preserva links e Google).
   // Se mudar, o endereço antigo continua funcionando (redireciona para o novo).
@@ -80,6 +86,9 @@ export async function salvar(r: Registro): Promise<Registro> {
     await DB.prepare("INSERT INTO imoveis (ref, slug, status, publico, privado, ordem) VALUES (?, ?, ?, ?, ?, -1)")
       .bind(pub.ref, slug, status, JSON.stringify(pub), JSON.stringify(privado)).run();
   }
+  // Fotos enviadas antes de salvar ficam ligadas a esta Ref (para apagar junto se o imóvel for excluído).
+  const chaves = pub.imagens.filter((u) => u.startsWith("/midia/")).map((u) => u.slice(7));
+  if (chaves.length) await DB.prepare(`UPDATE fotos SET ref = ? WHERE chave IN (${chaves.map(() => "?").join(",")})`).bind(pub.ref, ...chaves).run();
   await registrarProprietario(pub, r.priv);
   return { pub, priv: r.priv };
 }
@@ -105,11 +114,26 @@ async function registrarProprietario(pub: Imovel, priv: DadosPrivados, situacao?
   ).bind(pub.ref, JSON.stringify(dados)).run();
 }
 
-export async function proximaRef(): Promise<string> {
+export async function proximaRef(cidade: Imovel["cidade"]): Promise<string> {
   const { DB } = await ambiente();
   const r = await DB.prepare("SELECT ref FROM imoveis").all<{ ref: string }>();
-  const maior = Math.max(200, ...r.results.map((l) => Number(l.ref.replace(/\D/g, "")) || 0));
-  return `GG-${String(maior + 1).padStart(4, "0")}`;
+  return proximaRefDe(cidade, r.results.map((l) => l.ref));
+}
+
+// Muda a Ref de um rascunho (ex.: a cidade mudou). O registro antigo do proprietário fica marcado na planilha.
+async function trocarRef(r: Registro, nova: string, existe: boolean): Promise<Registro> {
+  const { DB } = await ambiente();
+  const antiga = r.pub.ref;
+  if (existe) {
+    const antes = await DB.prepare("SELECT publico, privado FROM imoveis WHERE ref = ?").bind(antiga).first<{ publico: string; privado: string }>();
+    if (antes) await registrarProprietario(JSON.parse(antes.publico), { ...JSON.parse(antes.privado), status: "Rascunho" }, `Ref mudou para ${nova}`);
+    await DB.batch([
+      DB.prepare("UPDATE imoveis SET ref = ? WHERE ref = ?").bind(nova, antiga),
+      DB.prepare("UPDATE fotos SET ref = ? WHERE ref = ?").bind(nova, antiga),
+      DB.prepare("UPDATE redirecionamentos SET ref = ? WHERE ref = ?").bind(nova, antiga),
+    ]);
+  }
+  return { ...r, pub: { ...r.pub, ref: nova } };
 }
 
 // Exclui o imóvel e as fotos dele que estão no R2.
@@ -131,15 +155,15 @@ export async function duplicar(ref: string): Promise<Registro | null> {
   if (!l) return null;
   const pub = JSON.parse(l.publico) as Imovel;
   const priv = { ...JSON.parse(l.privado), status: "Rascunho" } as DadosPrivados;
-  const nova = await proximaRef();
+  const nova = await proximaRef(pub.cidade);
   const imagens: string[] = [];
   for (const src of pub.imagens) {
-    const m = src.match(/^\/midia\/(imoveis\/GG-\d{4,6}\/[\w-]+\.(jpg|png|webp))$/);
+    const m = src.startsWith("/midia/") && CHAVE_FOTO_RE.exec(src.slice(7));
     if (!m) { imagens.push(src); continue; }
-    const obj = await FOTOS.get(m[1]);
+    const obj = await FOTOS.get(m[0]);
     if (!obj) continue;
     const corpo = await obj.arrayBuffer();
-    const chave = `imoveis/${nova}/${crypto.randomUUID()}.${m[2]}`;
+    const chave = `imoveis/${nova}/${crypto.randomUUID()}.${m[1]}`;
     await FOTOS.put(chave, corpo, { httpMetadata: { contentType: obj.httpMetadata?.contentType ?? "image/jpeg", cacheControl: "public, max-age=31536000, immutable" } });
     await DB.prepare("INSERT INTO fotos (chave, ref, bytes) VALUES (?, ?, ?)").bind(chave, nova, corpo.byteLength).run();
     imagens.push(`/midia/${chave}`);

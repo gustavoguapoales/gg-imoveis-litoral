@@ -2,6 +2,7 @@
 import { cidades, tipos, type Imovel } from "@/data/imoveis";
 import { STATUS, type DadosPrivados } from "@/data/privado-demo";
 import type { Registro } from "./banco";
+import { REF_RE } from "@/lib/referencia";
 
 const texto = (v: unknown, max = 300) => (typeof v === "string" ? v.slice(0, max) : "");
 const numero = (v: unknown, max = 1e10) => (typeof v === "number" && isFinite(v) && v >= 0 ? Math.min(Math.round(v), max) : 0);
@@ -13,7 +14,7 @@ export function validarRegistro(dados: unknown): Registro | string {
   const p = d?.pub, q = d?.priv;
   if (!p || !q) return "Dados incompletos.";
   const ref = texto(p.ref, 20);
-  if (!/^GG-\d{4,6}$/.test(ref)) return "Referência inválida.";
+  if (!REF_RE.test(ref)) return "Referência inválida.";
   if (!texto(p.titulo).trim() || !texto(p.bairro).trim() || !numero(p.preco)) return "Preencha pelo menos título, bairro e preço.";
   if (!cidades.some((c) => c.nome === p.cidade)) return "Cidade inválida.";
   if (!tipos.includes(p.tipo as Imovel["tipo"])) return "Tipo inválido.";

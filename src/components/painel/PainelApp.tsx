@@ -10,6 +10,7 @@ import { cidades, tipos } from "@/data/imoveis";
 import { LOCAIS_CHAVES, NO_SITE, STATUS, type DadosPrivados, type StatusImovel } from "@/data/privado-demo";
 import { precoImovel } from "@/lib/site";
 import { IconeChevron, IconeFechar, IconeLupa, IconeWhatsApp } from "../Icones";
+import { proximaRefDe } from "@/lib/referencia";
 
 type Registro = { pub: Imovel; priv: DadosPrivados };
 // Modo servidor: dados vêm do banco (D1) e são salvos pela API protegida. Sem isso, é o protótipo local.
@@ -424,8 +425,7 @@ export function PainelApp({ imoveis = [], privados = {}, baseSite, siteHash, ser
   }
 
   function novoImovel() {
-    const maior = Math.max(...lista.map((r) => Number(r.pub.ref.replace(/\D/g, "")) || 0), 200);
-    const ref = `GG-${String(maior + 1).padStart(4, "0")}`;
+    const ref = proximaRefDe("Santos", lista.map((x) => x.pub.ref)); // se a cidade mudar, o servidor troca para a Ref da cidade ao salvar
     setAberto({
       novo: true,
       r: {
@@ -453,8 +453,9 @@ export function PainelApp({ imoveis = [], privados = {}, baseSite, siteHash, ser
         return "Não foi possível salvar. Verifique a internet e tente de novo.";
       }
     }
-    const existe = lista.some((x) => x.pub.ref === salvo.pub.ref);
-    guardar(existe ? lista.map((x) => (x.pub.ref === salvo.pub.ref ? salvo : x)) : [salvo, ...lista]);
+    // Compara pela Ref enviada: ao mudar a cidade de um rascunho, a Ref muda ao salvar.
+    const existe = lista.some((x) => x.pub.ref === r.pub.ref);
+    guardar(existe ? lista.map((x) => (x.pub.ref === r.pub.ref ? salvo : x)) : [salvo, ...lista]);
     setAberto(null);
     avisar(
       acao === "publicar" ? `Publicado! Ref ${salvo.pub.ref} já está no site, em destaque na página inicial.`

@@ -2,6 +2,7 @@
 import { listarTodos, remover, salvar, ambiente } from "@/lib/banco";
 import { verificarAcesso } from "@/lib/acesso";
 import { validarRegistro } from "@/lib/validar";
+import { REF_RE } from "@/lib/referencia";
 
 const negado = () => Response.json({ erro: "Acesso não autorizado." }, { status: 401 });
 const semCache = { "Cache-Control": "no-store" };
@@ -23,7 +24,7 @@ export async function PUT(req: Request) {
 export async function DELETE(req: Request) {
   if (!(await verificarAcesso(req.headers))) return negado();
   const ref = new URL(req.url).searchParams.get("ref") ?? "";
-  if (!/^GG-\d{4,6}$/.test(ref)) return Response.json({ erro: "Referência inválida." }, { status: 400 });
+  if (!REF_RE.test(ref)) return Response.json({ erro: "Referência inválida." }, { status: 400 });
   await remover(ref);
   return Response.json({ ok: true }, { headers: semCache });
 }

@@ -61,12 +61,21 @@ export default async function PaginaVisitas({ searchParams }: PageProps<"/painel
   // Imóveis mais vistos: liga o endereço da página ao imóvel.
   const registros = await listarTodos();
   const porSlug = new Map(registros.map((r) => [r.pub.slug, r.pub]));
+  // Endereços antigos (imóvel que mudou de endereço ou de Ref) contam para o imóvel atual.
+  const porRef = new Map(registros.map((r) => [r.pub.ref, r.pub]));
+  const antigos = await (await ambiente()).DB.prepare("SELECT de, ref FROM redirecionamentos").all<{ de: string; ref: string }>();
+  for (const a of antigos.results) { const im = porRef.get(a.ref); if (im) porSlug.set(a.de, im); }
   const todasPaginas = linhas<Fatia>(paginas);
-  const imoveis = todasPaginas.flatMap((p) => {
+  const somaPorRef = new Map<string, { k: string; n: number; titulo: string; ref: string; local: string }>();
+  for (const p of todasPaginas) {
     const slug = p.k.match(/^\/imoveis\/([^/]+)/)?.[1];
     const im = slug ? porSlug.get(slug) : undefined;
-    return im ? [{ ...p, titulo: im.titulo, ref: im.ref, local: `${im.bairro}, ${im.cidade}` }] : [];
-  }).slice(0, 8);
+    if (!im) continue;
+    const atual = somaPorRef.get(im.ref);
+    if (atual) atual.n += p.n;
+    else somaPorRef.set(im.ref, { k: `/imoveis/${im.slug}/`, n: p.n, titulo: im.titulo, ref: im.ref, local: `${im.bairro}, ${im.cidade}` });
+  }
+  const imoveis = [...somaPorRef.values()].sort((x, y) => y.n - x.n).slice(0, 8);
   const NOMES: Record<string, string> = { "/": "Página inicial", "/imoveis/": "Busca de imóveis", "/contato/": "Contato", "/anunciar/": "Anunciar imóvel", "/avaliacao/": "Avaliação", "/drone/": "Drone" };
   const nomePagina = (p: string) => NOMES[p] ?? (porSlug.get(p.match(/^\/imoveis\/([^/]+)/)?.[1] ?? "")?.titulo || p);
 

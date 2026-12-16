@@ -1,6 +1,7 @@
 // Envio de fotos pelo painel para o R2, com trava de espaço para nunca passar do plano gratuito.
 import { ambiente } from "@/lib/banco";
 import { verificarAcesso } from "@/lib/acesso";
+import { CHAVE_FOTO_RE, REF_RE } from "@/lib/referencia";
 
 const LIMITE_BYTES = 8 * 1024 ** 3; // 8 GB (o gratuito é 10 GB)
 const MAX_FOTO = 5 * 1024 ** 2; // 5 MB por foto (o painel já reduz para ~300 KB)
@@ -11,7 +12,7 @@ export async function POST(req: Request) {
   const form = await req.formData().catch(() => null);
   const arquivo = form?.get("foto");
   const ref = String(form?.get("ref") ?? "");
-  if (!(arquivo instanceof File) || !/^GG-\d{4,6}$/.test(ref)) return Response.json({ erro: "Envie uma foto válida." }, { status: 400 });
+  if (!(arquivo instanceof File) || !REF_RE.test(ref)) return Response.json({ erro: "Envie uma foto válida." }, { status: 400 });
   const ext = TIPOS[arquivo.type];
   if (!ext) return Response.json({ erro: "Formato não aceito. Use JPG, PNG ou WEBP." }, { status: 400 });
   if (arquivo.size > MAX_FOTO) return Response.json({ erro: "Foto muito grande (máximo 5 MB)." }, { status: 400 });
@@ -31,7 +32,7 @@ export async function POST(req: Request) {
 export async function DELETE(req: Request) {
   if (!(await verificarAcesso(req.headers))) return Response.json({ erro: "Acesso não autorizado." }, { status: 401 });
   const chave = new URL(req.url).searchParams.get("chave") ?? "";
-  if (!/^imoveis\/GG-\d{4,6}\/[\w-]+\.(jpg|png|webp)$/.test(chave)) return Response.json({ erro: "Foto inválida." }, { status: 400 });
+  if (!CHAVE_FOTO_RE.test(chave)) return Response.json({ erro: "Foto inválida." }, { status: 400 });
   const { DB, FOTOS } = await ambiente();
   await FOTOS.delete(chave);
   await DB.prepare("DELETE FROM fotos WHERE chave = ?").bind(chave).run();
