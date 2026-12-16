@@ -27,6 +27,8 @@ WhatsApp (13) 99777-1730. Atende Santos, São Vicente, Praia Grande, Guarujá, B
 - **Fotos** enviadas pelo painel: R2 `gg-imoveis-fotos`, servidas em `/midia/...`. Trava de 8 GB.
 - **Painel** `/painel`: login por senha (hash em segredo `PAINEL_SENHA_HASH`, sessão `SESSAO_CHAVE`; segredos do Worker),
   bloqueio após 5 erros, aviso por e-mail a cada login (binding `EMAIL`, remetente painel@ggimoveislitoral.com).
+  **Esqueci/Trocar senha** (16/12/2026): `/painel/nova-senha/` → link por e-mail (30 min, uso único, máx. 3/hora, tabela `senha_tokens`);
+  a senha nova fica só como hash em `config.senha_hash` (vale no lugar do segredo) e `config.sessoes_desde` desconecta logins antigos.
 - **E-mail:** contato@ggimoveislitoral.com encaminha para o Gmail (Email Routing). SPF, DKIM e DMARC configurados.
 - **Google:** `SITE.indexar = true` desde 16/11/2026 (exemplos fora do site).
 - **Planilhas (Google Drive, pasta "GG Imóveis Litoral"):**
@@ -120,7 +122,7 @@ O Gustavo vai completando aos poucos. Lembrar dele no início das sessões do qu
 - [x] Mapa na busca (localização aproximada, sem endereço) (16/12/2026). FALTA o Gustavo marcar no painel o ponto dos imóveis atuais
 - [x] "Avise-me de novos imóveis" (cliente deixa WhatsApp + o que procura) (16/12/2026)
 - [x] Títulos diferentes para os 3 aptos de Mongaguá (MON0001/0002/0003) (16/12/2026)
-- [ ] Trocar a senha do painel
+- [ ] Trocar a senha do painel (já existe "Esqueci minha senha"/"Trocar senha" no painel; falta o Gustavo usar)
 - [ ] Planilhas automáticas (precisa configuração no Google junto com o Gustavo)
 - [x] (opcional) "Anunciar imóvel" criar rascunho "Aguardando avaliação" no painel, com fotos (16/12/2026)
 

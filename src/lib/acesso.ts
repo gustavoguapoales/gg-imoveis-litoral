@@ -31,9 +31,17 @@ async function assinar(texto: string, chave: string) {
   return b64url(await crypto.subtle.sign("HMAC", k, enc.encode(texto)));
 }
 
+async function config(chave: string): Promise<string | null> {
+  const { DB } = await env();
+  const r = await DB.prepare("SELECT valor FROM config WHERE chave = ?").bind(chave).first<{ valor: string }>().catch(() => null);
+  return r?.valor ?? null;
+}
+
+// A senha trocada pelo painel fica no banco (só o hash) e vale no lugar do segredo inicial.
 export async function senhaCorreta(senha: string): Promise<boolean> {
   const { PAINEL_SENHA_HASH } = await env();
-  const [alg, it, sal, hash] = (PAINEL_SENHA_HASH ?? "").split("$");
+  const guardado = (await config("senha_hash")) ?? PAINEL_SENHA_HASH ?? "";
+  const [alg, it, sal, hash] = guardado.split("$");
   if (alg !== "pbkdf2-sha256" || !it || !sal || !hash || !senha) return false;
   const base = await crypto.subtle.importKey("raw", enc.encode(senha), "PBKDF2", false, ["deriveBits"]);
   const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: deB64url(sal), iterations: Number(it) }, base, 256);
@@ -63,6 +71,9 @@ export async function verificarAcesso(h: Headers): Promise<Usuario | null> {
   if (!sessao || !exp || !assinatura || Number(exp) * 1000 < Date.now()) return null;
   const esperada = await assinar(`${sessao}.${exp}`, e.SESSAO_CHAVE);
   if (!iguais(enc.encode(esperada), enc.encode(assinatura))) return null;
+  // Depois de trocar a senha, logins feitos antes da troca deixam de valer.
+  const desde = Number((await config("sessoes_desde")) ?? 0);
+  if (Number(exp) - DURACAO < desde) return null;
   return { email: e.PAINEL_EMAIL, sessao };
 }
 
@@ -116,4 +127,85 @@ export async function registrarAcesso(usuario: Usuario, h: Headers): Promise<voi
   } catch (erro) {
     console.error("Falha ao enviar aviso de acesso", erro);
   }
+}
+
+// ---------- Trocar senha por link no e-mail ----------
+const ITERACOES = 100_000; // máximo aceito pelo PBKDF2 nos Workers da Cloudflare
+const sha256 = async (t: string) => b64url(await crypto.subtle.digest("SHA-256", enc.encode(t)));
+
+export async function gerarHashSenha(senha: string): Promise<string> {
+  const sal = crypto.getRandomValues(new Uint8Array(16));
+  const base = await crypto.subtle.importKey("raw", enc.encode(senha), "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: sal, iterations: ITERACOES }, base, 256);
+  return `pbkdf2-sha256$${ITERACOES}$${b64url(sal)}$${b64url(bits)}`;
+}
+
+// Cria o link (máx. 3 por hora) e manda só para o e-mail do corretor. Retorna false se passou do limite.
+export async function enviarLinkSenha(ip: string, siteUrl: string): Promise<boolean> {
+  const { env: e } = await getCloudflareContext({ async: true });
+  const r = await e.DB.prepare("SELECT count(*) AS n FROM senha_tokens WHERE criado_em > datetime('now', '-60 minutes')").first<{ n: number }>();
+  if ((r?.n ?? 0) >= 3) return false;
+  const token = b64url(crypto.getRandomValues(new Uint8Array(32)));
+  await e.DB.batch([
+    e.DB.prepare("DELETE FROM senha_tokens WHERE criado_em < datetime('now', '-1 day')"),
+    e.DB.prepare("INSERT INTO senha_tokens (hash, expira, ip) VALUES (?, datetime('now', '+30 minutes'), ?)").bind(await sha256(token), ip),
+  ]);
+  await e.EMAIL.send({
+    from: { name: "Painel GG Imóveis", email: "painel@ggimoveislitoral.com" },
+    to: e.PAINEL_EMAIL,
+    subject: "Trocar a senha do painel GG Imóveis Litoral",
+    text: [
+      "Olá, Gustavo.",
+      "",
+      "Recebemos um pedido para trocar a senha do painel. Para escolher a senha nova, abra o link abaixo:",
+      `${siteUrl}/painel/nova-senha/?t=${token}`,
+      "",
+      "O link vale por 30 minutos e só pode ser usado uma vez.",
+      `Pedido feito em ${quando()} (IP ${ip}).`,
+      "",
+      "Se não foi você, ignore este e-mail: a senha atual continua valendo.",
+    ].join("\n"),
+  });
+  return true;
+}
+
+export async function tokenValido(token: string): Promise<boolean> {
+  if (!token) return false;
+  const { DB } = await env();
+  const r = await DB.prepare("SELECT 1 AS ok FROM senha_tokens WHERE hash = ? AND usado = 0 AND expira > datetime('now')").bind(await sha256(token)).first();
+  return !!r;
+}
+
+// Troca a senha, invalida todos os links e todos os logins anteriores e avisa por e-mail.
+export async function trocarSenha(token: string, nova: string, h: Headers): Promise<boolean> {
+  const { env: e } = await getCloudflareContext({ async: true });
+  const usado = await e.DB.prepare("UPDATE senha_tokens SET usado = 1 WHERE hash = ? AND usado = 0 AND expira > datetime('now')")
+    .bind(await sha256(token)).run();
+  if (!usado.meta.changes) return false;
+  const agora = String(Math.floor(Date.now() / 1000));
+  const sql = "INSERT INTO config (chave, valor, atualizado_em) VALUES (?, ?, datetime('now')) ON CONFLICT(chave) DO UPDATE SET valor = excluded.valor, atualizado_em = excluded.atualizado_em";
+  await e.DB.batch([
+    e.DB.prepare(sql).bind("senha_hash", await gerarHashSenha(nova)),
+    e.DB.prepare(sql).bind("sessoes_desde", agora),
+    e.DB.prepare("UPDATE senha_tokens SET usado = 1"),
+    e.DB.prepare("DELETE FROM tentativas"),
+  ]);
+  try {
+    await e.EMAIL.send({
+      from: { name: "Painel GG Imóveis", email: "painel@ggimoveislitoral.com" },
+      to: e.PAINEL_EMAIL,
+      subject: "A senha do painel foi trocada",
+      text: [
+        "Olá, Gustavo.",
+        "",
+        `A senha do painel foi trocada em ${quando()} (IP ${h.get("cf-connecting-ip") ?? "desconhecido"}).`,
+        "Todos os aparelhos que estavam conectados foram desconectados.",
+        "",
+        "Se não foi você, peça um novo link em \"Esqueci minha senha\" na página do painel.",
+      ].join("\n"),
+    });
+  } catch (erro) {
+    console.error("Falha ao avisar troca de senha", erro);
+  }
+  return true;
 }

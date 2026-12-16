@@ -37,6 +37,7 @@ export default async function PaginaPainel({ searchParams }: PageProps<"/painel"
             {erro && <p className="text-sm text-rose-700" role="alert">{erro}</p>}
             <button className="rounded-full bg-tinta py-3.5 font-medium text-white hover:bg-mar">Entrar</button>
           </form>
+          <Link href="/painel/nova-senha/" className="mt-4 inline-block text-sm text-mar underline">Esqueci minha senha</Link>
           <p className="mt-6 text-xs text-cinza">Cada login gera um aviso no e-mail do corretor.</p>
           <Link href="/" className="mt-4 inline-block text-sm text-mar underline">Voltar ao site</Link>
         </div>
