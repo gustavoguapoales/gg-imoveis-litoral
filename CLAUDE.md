@@ -19,7 +19,8 @@ WhatsApp (13) 99777-1730. Atende Santos, São Vicente, Praia Grande, Guarujá, M
 - **Stack:** Next.js 16 + Tailwind + OpenNext no Cloudflare Workers.
 - **Banco D1** `gg-imoveis`: tabela `imoveis` (colunas `publico` e `privado` em JSON, `status`), `fotos`, `acessos`, `tentativas`, `clientes`, `proprietarios`, `visitas`.
   Status que aparecem no site: `Disponível` e `Reservado` (`src/data/privado-demo.ts` → `NO_SITE`).
-  Imóvel novo nasce `Rascunho` até clicar em "Publicar no site".
+  Imóvel novo nasce `Rascunho` até clicar em "Publicar no site". Endereço (slug) = título + cidade + Ref; muda junto com o título só enquanto é Rascunho;
+  endereços antigos ficam na tabela `redirecionamentos` (redireciona 308).
 - **Fotos** enviadas pelo painel: R2 `gg-imoveis-fotos`, servidas em `/midia/...`. Trava de 8 GB.
 - **Painel** `/painel`: login por senha (hash em segredo `PAINEL_SENHA_HASH`, sessão `SESSAO_CHAVE`; segredos do Worker),
   bloqueio após 5 erros, aviso por e-mail a cada login (binding `EMAIL`, remetente painel@ggimoveislitoral.com).
