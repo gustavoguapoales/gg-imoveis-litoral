@@ -8,6 +8,9 @@ import { CardImovel } from "./CardImovel";
 import { exemploValor, FINALIDADES } from "./BuscaRapida";
 import { CampoValor } from "./CampoValor";
 import { MapaRegioes } from "./MapaRegioes";
+import { FormAviseMe } from "./FormAviseMe";
+import { IconeWhatsApp } from "./Icones";
+import { linkWhatsApp } from "@/lib/site";
 
 const ORDENS = [
   { valor: "", rotulo: "Mais recentes" },
@@ -57,7 +60,7 @@ export function ListaImoveis({ imoveis }: { imoveis: Imovel[] }) {
     );
     if (f.ordem === "menor") r.sort((a, b) => a.preco - b.preco);
     if (f.ordem === "maior") r.sort((a, b) => b.preco - a.preco);
-    if (f.ordem === "praia") r.sort((a, b) => a.distanciaPraia - b.distanciaPraia);
+    if (f.ordem === "praia") r.sort((a, b) => (a.distanciaPraia || 1e9) - (b.distanciaPraia || 1e9)); // 0 = não informado: vai para o fim
     return r;
   }, [imoveis, f.finalidade, f.cidade, f.tipo, f.dorm, f.preco, f.vista, f.ordem]);
 
@@ -163,12 +166,22 @@ function ListaVisual({ f, lista, ativos, definir, limpar }: {
           {lista.map((i) => (<CardImovel key={i.slug} imovel={i} />))}
         </div>
       ) : (
-        <div className="rounded-sm border border-dashed border-linha px-6 py-16 text-center">
-          <p className="font-display text-2xl">Nenhum imóvel com esses filtros agora.</p>
-          <p className="mx-auto mt-3 max-w-md text-cinza">
-            Me conte o que você procura pelo WhatsApp. Muitos imóveis chegam antes de serem anunciados.
-          </p>
-          <Link href="/avise-me/" className="mt-5 inline-block rounded-full bg-tinta px-6 py-3 text-sm font-medium text-white hover:bg-mar">Avise-me quando entrar um imóvel assim</Link>
+        <div className="grid gap-8 rounded-sm border border-linha bg-nevoa p-6 md:grid-cols-[1fr_1.2fr] md:p-10">
+          <div>
+            <p className="font-display text-2xl md:text-3xl">Nenhum imóvel com esses filtros agora.</p>
+            <p className="mt-3 max-w-md text-cinza">
+              Deixe seu contato aqui e eu aviso quando entrar um imóvel assim. Ou me chame no WhatsApp e eu procuro para você.
+            </p>
+            <a href={linkWhatsApp(`Olá! Procuro ${[f.tipo ? f.tipo.toLowerCase() : "imóvel", f.finalidade === "aluguel" ? "para alugar" : f.finalidade === "venda" ? "para comprar" : "", cidade ? `em ${cidade.nome}` : "no litoral"].filter(Boolean).join(" ")} e não achei no site. Pode me ajudar?`)}
+              target="_blank" rel="noopener" className="mt-6 inline-flex items-center gap-2 rounded-full bg-whats px-6 py-3 text-sm font-medium text-white hover:brightness-110">
+              <IconeWhatsApp width={18} height={18} /> Falar no WhatsApp
+            </a>
+            {ativos > 0 && <button type="button" onClick={limpar} className="mt-4 block text-sm text-mar underline underline-offset-4">Ver todos os imóveis</button>}
+          </div>
+          <div className="rounded-sm bg-papel p-5 md:p-6">
+            <p className="rotulo text-latao-escuro">Avise-me de novos imóveis</p>
+            <div className="mt-4"><FormAviseMe compacto cidade={cidade?.nome ?? ""} /></div>
+          </div>
         </div>
       )}
     </>

@@ -1,3 +1,5 @@
+import { og } from "@/lib/meta";
+import { miniatura } from "@/lib/foto";
 import type { Metadata } from "next";
 import { FormAnunciar } from "@/components/FormAnunciar";
 import { IconeArea, IconeBanho, IconeCama, IconeCheck, IconeVaga } from "@/components/Icones";
@@ -10,6 +12,7 @@ export const metadata: Metadata = {
   title: "Anuncie seu imóvel para vender ou alugar",
   description: "Quer vender ou alugar seu imóvel no litoral paulista? Cadastre os dados e a GG Imóveis Litoral cuida das fotos, do anúncio e do atendimento.",
   alternates: { canonical: "/anunciar/" },
+  openGraph: og("Anuncie seu imóvel para vender ou alugar", "Quer vender ou alugar seu imóvel no litoral paulista? Cadastre os dados e a GG Imóveis Litoral cuida das fotos, do anúncio e do atendimento.", "/anunciar/", "/cidades/sao-vicente-porchat.jpg"),
 };
 
 const ETAPAS = [
@@ -44,7 +47,7 @@ export default async function PaginaAnunciar() {
             <p className="rotulo text-cinza">Veja como fica um anúncio</p>
             <div className="mt-3 overflow-hidden rounded-sm border border-linha bg-papel">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={ex.imagens[0]} alt="" loading="lazy" className="aspect-[16/9] w-full object-cover" />
+              <img src={miniatura(ex.imagens[0] ?? "")} alt="" loading="lazy" className="aspect-[16/9] w-full object-cover" />
               <div className="p-5">
                 <p className="rotulo text-cinza">{ex.bairro} · {ex.cidade}</p>
                 <a href={`/imoveis/${ex.slug}/`} className="mt-1 block font-display text-xl hover:text-mar">{ex.titulo}</a>

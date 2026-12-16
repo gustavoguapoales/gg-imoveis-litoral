@@ -1,3 +1,4 @@
+import { og } from "@/lib/meta";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AgendarDrone } from "@/components/AgendarDrone";
@@ -8,6 +9,7 @@ export const metadata: Metadata = {
   title: "Fotos e vídeos com drone no litoral paulista",
   description: "Fotos e vídeos aéreos com drone de imóveis, terrenos, condomínios e da região no litoral paulista, para valorizar o anúncio e mostrar localização e entorno. Peça orçamento pelo WhatsApp.",
   alternates: { canonical: "/drone/" },
+  openGraph: og("Fotos e vídeos com drone no litoral paulista", "Fotos e vídeos aéreos com drone de imóveis, terrenos, condomínios e da região no litoral paulista, para valorizar o anúncio e mostrar localização e entorno. Peça orçamento pelo WhatsApp.", "/drone/", "/cidades/guaruja-aerea.jpg"),
 };
 
 const O_QUE = [

@@ -4,24 +4,20 @@ import { Carrossel } from "@/components/Carrossel";
 import { Revelar } from "@/components/Revelar";
 import { CardImovel } from "@/components/CardImovel";
 import { MapaRegioes } from "@/components/MapaRegioes";
-import { IconeCheck, IconeChevron, IconeSeta, IconeWhatsApp } from "@/components/Icones";
+import { Depoimentos, SobreGustavo } from "@/components/SobreGustavo";
+import { COMO_TRABALHO } from "@/data/gustavo";
+import { IconeCheck, IconeSeta, IconeWhatsApp } from "@/components/Icones";
 import { cidades } from "@/data/imoveis";
 import { listarPublicos } from "@/lib/banco";
 import { linkWhatsApp, SITE } from "@/lib/site";
 
 const SERVICOS = [
   { titulo: "Compra assistida", texto: "Seleciono imóveis de acordo com o seu perfil e acompanho cada visita, sem você perder tempo com opções que não servem." },
-  { titulo: "Venda do seu imóvel", texto: "Fotos profissionais, divulgação nos principais portais e atendimento dos interessados até o fechamento." },
+  { titulo: "Venda do seu imóvel", texto: "Fotos, vídeo e imagens com drone, anúncio no site, nas redes sociais e nos portais, e atendimento dos interessados até o fechamento." },
   { titulo: "Avaliação de mercado", texto: "Preço definido com base em vendas reais do bairro, para vender no prazo certo e sem deixar dinheiro na mesa." },
   { titulo: "Documentação e financiamento", texto: "Análise da matrícula, certidões e apoio na simulação e aprovação do financiamento bancário." },
 ];
 
-const ETAPAS = [
-  { titulo: "Conversa", texto: "Entendo o que você busca, o bairro ideal e o orçamento." },
-  { titulo: "Seleção", texto: "Envio apenas os imóveis que fazem sentido para você." },
-  { titulo: "Visitas", texto: "Agendo e acompanho as visitas, inclusive por vídeo." },
-  { titulo: "Negociação e escritura", texto: "Cuido da proposta, do contrato e da documentação até a entrega das chaves." },
-];
 
 export const dynamic = "force-dynamic";
 
@@ -32,39 +28,39 @@ export default async function Inicio() {
 
   return (
     <>
-      {/* ABERTURA: vídeo do litoral, logo, contato e busca */}
-      <section className="relative isolate flex min-h-[100svh] items-center overflow-hidden bg-tinta">
-        <video
-          className="absolute inset-0 -z-10 h-full w-full object-cover"
-          src="/videos/abertura.mp4?v=3" poster="/videos/abertura-capa.jpg?v=3"
-          autoPlay muted loop playsInline preload="metadata" aria-hidden
+      {/* ABERTURA: tudo o que importa na primeira tela, sem rolar (título, frase, foto real e dois botões) */}
+      <section className="relative isolate flex min-h-[86svh] items-end overflow-hidden bg-tinta md:min-h-[78vh] md:items-center">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/cidades/santos-orla.jpg" srcSet="/cidades/santos-orla-800.jpg 800w, /cidades/santos-orla.jpg 1347w" sizes="100vw"
+          alt="Vista do alto da orla de Santos, com os jardins da praia" fetchPriority="high"
+          className="absolute inset-0 -z-10 h-full w-full object-cover object-[60%_50%]"
         />
-        <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_center,rgba(4,34,43,0.35)_0%,rgba(4,34,43,0.75)_75%)]" />
-        <div className="absolute inset-x-0 bottom-0 -z-10 h-1/2 bg-[linear-gradient(180deg,transparent,rgba(4,34,43,0.9))]" />
-        <div className="container-site flex flex-col items-center pb-24 pt-32 text-center">
-          <h1 className="m-0">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/marca/logo-clara.png" alt="GG Imóveis Litoral" className="h-28 w-auto animate-surgir drop-shadow-[0_8px_30px_rgba(0,0,0,0.45)] sm:h-36 md:h-44" />
-            <span className="sr-only">: corretor de imóveis em Santos, São Vicente, Praia Grande, Guarujá, Bertioga, Mongaguá e Itanhaém</span>
+        <div className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(4,34,43,0.55)_0%,rgba(4,34,43,0.35)_35%,rgba(4,34,43,0.92)_100%)] md:bg-[linear-gradient(90deg,rgba(4,34,43,0.9)_0%,rgba(4,34,43,0.6)_55%,rgba(4,34,43,0.15)_100%)]" />
+        <div className="container-site pb-12 pt-28 md:py-32">
+          <p className="rotulo animate-surgir text-[#ffd24d]">Gustavo Guapo Alves · {SITE.creci}</p>
+          <h1 className="mt-4 max-w-3xl animate-surgir font-display text-[2.6rem] leading-[1.05] text-white [animation-delay:120ms] md:text-7xl">
+            Corretor de imóveis no litoral paulista
           </h1>
-          <p className="rotulo mt-5 animate-surgir text-white/70 [animation-delay:150ms]">{SITE.creci} · Corretor Gustavo</p>
-          <p className="mt-6 max-w-2xl animate-surgir font-display text-2xl leading-snug text-white [animation-delay:300ms] md:text-4xl">
-            Seu imóvel no litoral paulista, com quem conhece <em className="text-[#ffd24d]">cada quadra</em>.
+          <p className="mt-5 max-w-xl animate-surgir text-lg leading-relaxed text-white/85 [animation-delay:240ms] md:text-xl">
+            Compra, venda e aluguel em Santos e na Baixada Santista, com vídeo e drone na divulgação e acompanhamento da visita à assinatura.
           </p>
-          <p className="mt-4 animate-surgir text-sm text-white/75 [animation-delay:420ms] md:text-base">
-            {cidades.map((c) => c.nome).join(" · ")}
-          </p>
-          <a href={linkWhatsApp("Olá! Vim pelo site e gostaria de falar sobre imóveis.")} target="_blank" rel="noopener"
-            className="mt-7 inline-flex animate-surgir items-center gap-2 rounded-full bg-whats px-6 py-3 font-medium text-white shadow-[0_10px_30px_-10px_rgba(0,0,0,0.5)] transition [animation-delay:540ms] hover:brightness-110">
-            <IconeWhatsApp /> (13) 99777-1730
-          </a>
-          <div className="mt-10 w-full max-w-5xl animate-surgir text-left [animation-delay:680ms]">
-            <BuscaRapida />
+          <div className="mt-8 grid animate-surgir gap-3 [animation-delay:360ms] sm:flex">
+            <Link href="/imoveis/" className="inline-flex items-center justify-center gap-2 rounded-full bg-latao px-7 py-4 font-semibold text-tinta transition hover:brightness-105">
+              Ver imóveis <IconeSeta />
+            </Link>
+            <Link href="/anunciar/" className="inline-flex items-center justify-center gap-2 rounded-full border border-white/50 bg-white/5 px-7 py-4 font-medium text-white backdrop-blur transition hover:border-white">
+              Anunciar meu imóvel
+            </Link>
           </div>
         </div>
-        <a href="#disponiveis" aria-label="Ver imóveis disponíveis" className="absolute bottom-6 left-1/2 -translate-x-1/2 animate-bounce text-white/70 hover:text-white">
-          <IconeChevron className="rotate-90" width={30} height={30} />
-        </a>
+      </section>
+
+      {/* BUSCA RÁPIDA */}
+      <section className="bg-tinta pb-10 md:pb-14">
+        <div className="container-site">
+          <BuscaRapida />
+        </div>
       </section>
 
       {/* IMÓVEIS DISPONÍVEIS (carrossel) */}
@@ -85,6 +81,14 @@ export default async function Inicio() {
         </Revelar>
       </section>
 
+      {/* SOBRE O GUSTAVO */}
+      <section id="sobre" className="scroll-mt-20 border-t border-linha">
+        <div className="container-site py-20 md:py-28">
+          <SobreGustavo />
+        </div>
+      </section>
+      <Depoimentos />
+
       {/* REGIÕES (carrossel) */}
       <section id="regioes" className="scroll-mt-20 bg-nevoa py-20 md:py-28">
         <div className="container-site">
@@ -100,7 +104,7 @@ export default async function Inicio() {
                 return (
                   <Link key={c.slug} href={`/${c.slug}/`} className="group relative isolate flex aspect-[3/4] flex-col justify-end overflow-hidden rounded-sm p-6 text-white">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={c.imagem} alt="" loading="lazy" className="absolute inset-0 -z-10 h-full w-full object-cover transition duration-700 group-hover:scale-[1.06]" />
+                    <img src={c.imagem.replace(".jpg", "-800.jpg")} alt="" loading="lazy" className="absolute inset-0 -z-10 h-full w-full object-cover transition duration-700 group-hover:scale-[1.06]" />
                     <div className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(4,34,43,0)_35%,rgba(4,34,43,0.92)_100%)]" />
                     <h3 className="font-display text-3xl">{c.nome}</h3>
                     <p className="mt-2 line-clamp-2 text-sm text-white/80">{c.bairros.slice(0, 4).join(" · ")}</p>
@@ -121,14 +125,14 @@ export default async function Inicio() {
           <div>
             <p className="rotulo text-latao-escuro">Como trabalho</p>
             <h2 className="mt-3 font-display text-4xl leading-tight md:text-[3.2rem]">
-              Atendimento de corretor, não de central de atendimento.
+              Do anúncio à assinatura, com o mesmo corretor.
             </h2>
             <p className="mt-6 max-w-lg text-lg leading-relaxed text-cinza">
-              Na GG Imóveis Litoral você fala sempre com a mesma pessoa. Conheço os bairros, os prédios e o preço real de cada
-              região, e isso faz diferença na hora de comprar bem ou vender rápido.
+              Quem cuida do seu atendimento sou eu, Gustavo, do primeiro contato à entrega das chaves. Para quem vende, faço fotos,
+              vídeo e imagens com drone e divulgo o imóvel. Para quem compra, separo as opções, acompanho as visitas e cuido da documentação.
             </p>
             <ol className="mt-12 grid gap-6 sm:grid-cols-2">
-              {ETAPAS.map((e, k) => (
+              {COMO_TRABALHO.map((e, k) => (
                 <li key={e.titulo} className="border-t border-tinta/20 pt-4">
                   <span className="rotulo text-latao-escuro">Etapa {k + 1}</span>
                   <p className="mt-2 font-display text-xl">{e.titulo}</p>
@@ -158,7 +162,7 @@ export default async function Inicio() {
         <div className="container-site grid items-center gap-14 py-24 md:py-28 lg:grid-cols-2">
           <div className="relative aspect-[4/3] overflow-hidden">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/cidades/santos-jardins.jpg" alt="" loading="lazy" className="h-full w-full object-cover" />
+            <img src="/cidades/santos-jardins-800.jpg" alt="" loading="lazy" className="h-full w-full object-cover" />
           </div>
           <div>
             <p className="rotulo text-[#ffd24d]">Para proprietários</p>
@@ -212,7 +216,7 @@ export default async function Inicio() {
           <Link key={s.href} href={s.href} className="group flex flex-col">
             <span className="block aspect-[16/9] overflow-hidden bg-nevoa">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={`/cidades/${s.foto}.jpg`} alt="" loading="lazy" className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]" />
+              <img src={`/cidades/${s.foto}-800.jpg`} alt="" loading="lazy" className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]" />
             </span>
             <span className="mt-5 font-display text-2xl group-hover:text-mar">{s.titulo}</span>
             <span className="mt-2 text-cinza">{s.texto}</span>
@@ -227,7 +231,7 @@ export default async function Inicio() {
           Não encontrou o imóvel ideal? <em className="text-mar">Eu procuro para você.</em>
         </h2>
         <p className="mx-auto mt-5 max-w-xl text-lg text-cinza">
-          Diga o bairro, o tamanho e o valor que você tem em mente. Muitos imóveis chegam até mim antes de irem para os portais.
+          Diga o bairro, o tamanho e o valor que você tem em mente. Eu procuro, separo as opções e envio só o que combina com você.
         </p>
         <div className="mt-10 flex flex-col justify-center gap-3 sm:flex-row">
           <a href={linkWhatsApp("Olá! Estou procurando um imóvel no litoral e gostaria de ajuda.")} target="_blank" rel="noopener" className="inline-flex items-center justify-center gap-2 rounded-full bg-whats px-7 py-4 font-medium text-white transition hover:brightness-110">

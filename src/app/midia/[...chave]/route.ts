@@ -10,7 +10,9 @@ export async function GET(req: Request, { params }: { params: Promise<{ chave: s
   const emCache = await cache.match(req.url);
   if (emCache) return emCache;
   const { FOTOS } = await ambiente();
-  const obj = await FOTOS.get(chave);
+  // ?m=1: miniatura (640 px) para cards; se ainda não existir, entrega a foto original.
+  const mini = new URL(req.url).searchParams.has("m");
+  const obj = (mini ? await FOTOS.get(`miniaturas/${chave}`) : null) ?? (await FOTOS.get(chave));
   if (!obj) return new Response("Não encontrado", { status: 404 });
   const resp = new Response(obj.body, {
     headers: { "Content-Type": obj.httpMetadata?.contentType ?? "image/jpeg", "Cache-Control": "public, max-age=31536000, immutable", ETag: obj.httpEtag },

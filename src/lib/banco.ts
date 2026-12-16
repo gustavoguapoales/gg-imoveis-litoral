@@ -164,7 +164,7 @@ export async function remover(ref: string) {
   const antes = await DB.prepare("SELECT publico, privado FROM imoveis WHERE ref = ?").bind(ref).first<{ publico: string; privado: string }>();
   if (antes) await registrarProprietario(JSON.parse(antes.publico), { ...JSON.parse(antes.privado), status: "Suspenso" }, "Excluído do painel");
   const fotos = await DB.prepare("SELECT chave FROM fotos WHERE ref = ?").bind(ref).all<{ chave: string }>();
-  if (fotos.results.length) await FOTOS.delete(fotos.results.map((f) => f.chave));
+  if (fotos.results.length) await FOTOS.delete(fotos.results.flatMap((f) => [f.chave, `miniaturas/${f.chave}`]));
   await DB.batch([DB.prepare("DELETE FROM fotos WHERE ref = ?").bind(ref), DB.prepare("DELETE FROM imoveis WHERE ref = ?").bind(ref)]);
 }
 
@@ -178,16 +178,21 @@ export async function duplicar(ref: string): Promise<Registro | null> {
   const priv = { ...JSON.parse(l.privado), status: "Rascunho" } as DadosPrivados;
   const nova = await proximaRef(pub.cidade);
   const imagens: string[] = [];
+  const ilustrativas: string[] = []; // mantém a marcação "ilustrativa" nas cópias
   for (const src of pub.imagens) {
     const m = src.startsWith("/midia/") && CHAVE_FOTO_RE.exec(src.slice(7));
-    if (!m) { imagens.push(src); continue; }
+    if (!m) { imagens.push(src); if (pub.fotosIlustrativas?.includes(src)) ilustrativas.push(src); continue; }
     const obj = await FOTOS.get(m[0]);
     if (!obj) continue;
     const corpo = await obj.arrayBuffer();
     const chave = `imoveis/${nova}/${crypto.randomUUID()}.${m[1]}`;
     await FOTOS.put(chave, corpo, { httpMetadata: { contentType: obj.httpMetadata?.contentType ?? "image/jpeg", cacheControl: "public, max-age=31536000, immutable" } });
-    await DB.prepare("INSERT INTO fotos (chave, ref, bytes) VALUES (?, ?, ?)").bind(chave, nova, corpo.byteLength).run();
+    const mini = await FOTOS.get(`miniaturas/${m[0]}`);
+    let bytes = corpo.byteLength;
+    if (mini) { const b = await mini.arrayBuffer(); bytes += b.byteLength; await FOTOS.put(`miniaturas/${chave}`, b, { httpMetadata: { contentType: "image/jpeg", cacheControl: "public, max-age=31536000, immutable" } }); }
+    await DB.prepare("INSERT INTO fotos (chave, ref, bytes) VALUES (?, ?, ?)").bind(chave, nova, bytes).run();
     imagens.push(`/midia/${chave}`);
+    if (pub.fotosIlustrativas?.includes(src)) ilustrativas.push(`/midia/${chave}`);
   }
-  return salvar({ pub: { ...pub, ref: nova, slug: "", titulo: `${pub.titulo} (cópia)`, imagens }, priv });
+  return salvar({ pub: { ...pub, ref: nova, slug: "", titulo: `${pub.titulo} (cópia)`, imagens, fotosIlustrativas: ilustrativas.length ? ilustrativas : undefined }, priv });
 }

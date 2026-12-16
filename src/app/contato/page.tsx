@@ -1,3 +1,4 @@
+import { og } from "@/lib/meta";
 import type { Metadata } from "next";
 import { FormContato } from "@/components/FormContato";
 import { IconeWhatsApp } from "@/components/Icones";
@@ -5,8 +6,9 @@ import { linkWhatsApp, SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Contato",
-  description: "Fale com a GG Imóveis Litoral pelo WhatsApp ou formulário. Compra, venda e avaliação de imóveis em Santos, São Vicente, Praia Grande e Guarujá.",
+  description: "Fale com a GG Imóveis Litoral pelo WhatsApp ou formulário. Compra, venda e aluguel de imóveis em Santos e na Baixada Santista, com o corretor Gustavo Guapo Alves.",
   alternates: { canonical: "/contato/" },
+  openGraph: og("Contato", "Fale com a GG Imóveis Litoral pelo WhatsApp ou formulário. Compra, venda e aluguel de imóveis em Santos e na Baixada Santista, com o corretor Gustavo Guapo Alves.", "/contato/", "/cidades/santos-jardins.jpg"),
 };
 
 export default function PaginaContato() {

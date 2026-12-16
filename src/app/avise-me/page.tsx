@@ -1,3 +1,4 @@
+import { og } from "@/lib/meta";
 import type { Metadata } from "next";
 import { FormAviseMe } from "@/components/FormAviseMe";
 import { IconeCheck } from "@/components/Icones";
@@ -6,6 +7,7 @@ export const metadata: Metadata = {
   title: "Avise-me de novos imóveis",
   description: "Diga o que você procura no litoral paulista e receba um aviso quando entrar um imóvel com o seu perfil em Santos, São Vicente, Praia Grande, Guarujá, Bertioga, Mongaguá ou Itanhaém.",
   alternates: { canonical: "/avise-me/" },
+  openGraph: og("Avise-me de novos imóveis", "Diga o que você procura no litoral paulista e receba um aviso quando entrar um imóvel com o seu perfil em Santos, São Vicente, Praia Grande, Guarujá, Bertioga, Mongaguá ou Itanhaém.", "/avise-me/", "/cidades/mongagua-vista-mar.jpg"),
 };
 
 export default function PaginaAviseMe() {

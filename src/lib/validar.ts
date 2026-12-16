@@ -29,7 +29,11 @@ export function validarRegistro(dados: unknown): Registro | string {
   if (p.finalidade !== "venda" && p.finalidade !== "aluguel") return "Finalidade inválida.";
   if (!STATUS.includes(q.status as DadosPrivados["status"])) return "Status inválido.";
   if (!texto(q.proprietario).trim() || !texto(q.telefone).trim()) return "Preencha o nome e o telefone do proprietário.";
-  const imagens = lista(p.imagens, 30, 300).filter(foto);
+  let imagens = lista(p.imagens, 30, 300).filter(foto);
+  // Fotos ilustrativas (IA/decoradas): só as que estão no anúncio, e a capa tem que ser uma foto REAL.
+  const fotosIlustrativas = lista(p.fotosIlustrativas, 30, 300).filter((u) => imagens.includes(u));
+  const real = imagens.findIndex((u) => !fotosIlustrativas.includes(u));
+  if (real > 0) imagens = [imagens[real], ...imagens.filter((_, k) => k !== real)];
 
   const pub: Imovel = {
     slug: texto(p.slug, 120), ref, titulo: texto(p.titulo, 120).trim(), tipo: p.tipo as Imovel["tipo"], finalidade: p.finalidade,
@@ -38,7 +42,10 @@ export function validarRegistro(dados: unknown): Registro | string {
     dormitorios: numero(p.dormitorios, 50), suites: numero(p.suites, 50), banheiros: numero(p.banheiros, 50), vagas: numero(p.vagas, 50),
     distanciaPraia: numero(p.distanciaPraia, 100000), vistaMar: !!p.vistaMar, destaque: !!p.destaque,
     resumo: texto(p.resumo, 300), descricao: lista(p.descricao, 20, 3000), caracteristicas: lista(p.caracteristicas), lazer: lista(p.lazer), imagens,
-    ilustrativas: !!p.ilustrativas || undefined,
+    fotosIlustrativas: fotosIlustrativas.length ? fotosIlustrativas : undefined,
+    ilustrativas: fotosIlustrativas.length > 0 || undefined,
+    andar: numero(p.andar, 300) || undefined,
+    aceitaFinanciamento: p.aceitaFinanciamento === "sim" || p.aceitaFinanciamento === "nao" ? p.aceitaFinanciamento : undefined,
   };
   const priv: DadosPrivados = {
     status: q.status as DadosPrivados["status"], endereco: texto(q.endereco, 200), complemento: texto(q.complemento, 100), cep: texto(q.cep, 12),

@@ -16,6 +16,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE.url}/contato/`, priority: 0.6 },
     { url: `${SITE.url}/simulador/`, priority: 0.6 },
     { url: `${SITE.url}/avise-me/`, priority: 0.6 },
+    { url: `${SITE.url}/sobre/`, priority: 0.7 },
     ...cidades.map((c) => ({ url: `${SITE.url}/${c.slug}/`, priority: 0.85 })),
     ...imoveis.map((i) => ({ url: `${SITE.url}/imoveis/${i.slug}/`, priority: 0.8 })),
   ];

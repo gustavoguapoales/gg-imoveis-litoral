@@ -30,7 +30,6 @@ export async function POST(req: Request) {
   if (nome.length < 2 || !telefone) return Response.json({ erro: "Informe seu nome e um WhatsApp com DDD." }, { status: 400 });
   if (!cidades.some((c) => c.nome === cidade)) return Response.json({ erro: "Escolha a cidade." }, { status: 400 });
   if (!tipos.includes(tipo)) return Response.json({ erro: "Escolha o tipo de imóvel." }, { status: 400 });
-  if (!bairro) return Response.json({ erro: "Informe o bairro." }, { status: 400 });
   if (!preco) return Response.json({ erro: "Informe o valor pretendido." }, { status: 400 });
   if (f.get("autorizo") !== "sim") return Response.json({ erro: "Marque a caixa de autorização." }, { status: 400 });
 
@@ -61,7 +60,8 @@ export async function POST(req: Request) {
   const finalidade = v("finalidade") === "aluguel" ? "aluguel" : "venda";
   const descricao = v("descricao", 3000);
   const pub: Imovel = {
-    slug: "", ref, titulo: `${tipo} em ${bairro}, ${cidade}`, tipo, finalidade, cidade, bairro, preco,
+    // bairro agora é opcional no formulário
+    slug: "", ref, titulo: bairro ? `${tipo} em ${bairro}, ${cidade}` : `${tipo} em ${cidade}`, tipo, finalidade, cidade, bairro, preco,
     condominio: inteiro(v("condominio", 20), 1e7) || undefined,
     area: inteiro(v("area", 10), 100000), dormitorios: inteiro(v("dormitorios", 3), 50), suites: inteiro(v("suites", 3), 50),
     banheiros: inteiro(v("banheiros", 3), 50), vagas: inteiro(v("vagas", 3), 50), distanciaPraia: inteiro(v("praia", 10), 100000),

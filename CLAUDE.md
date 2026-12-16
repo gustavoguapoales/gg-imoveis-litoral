@@ -1,6 +1,6 @@
 # GG Imóveis Litoral: memória do projeto
 
-Site e painel do corretor **Gustavo** (gustavo.guapo70@gmail.com), CRECI-SP 323268,
+Site e painel do corretor **Gustavo Guapo Alves** (gustavo.guapo70@gmail.com), CRECI-SP 323268-F, Instagram @guapo.negociosimobiliarios,
 WhatsApp (13) 99777-1730. Atende Santos, São Vicente, Praia Grande, Guarujá, Bertioga, Mongaguá e Itanhaém.
 
 ## Como trabalhar com o Gustavo
@@ -51,6 +51,16 @@ WhatsApp (13) 99777-1730. Atende Santos, São Vicente, Praia Grande, Guarujá, B
   (o binding EMAIL só entrega para o e-mail do Gustavo; enviar para clientes teria custo). Cancelar: `/avise-me/cancelar/?t=TOKEN` (POST).
   Limite anti-abuso por IP na tabela `envios_site`.
 - **Assistente do site:** `src/lib/chatbot.ts` (lógica) e `src/lib/chatbot-dados.ts` (respostas). Sem IA paga.
+  Sem botão flutuante próprio (só o do WhatsApp flutua): abre pelo link do rodapé (`BotaoAssistente`).
+- **Confiança (17/12/2026):** dados do Gustavo em `src/data/gustavo.ts` (`foto: null` até ele mandar foto real em /public/gustavo/;
+  `DEPOIMENTOS: []` = seção escondida; só depoimento real e autorizado). Seção na home (#sobre) e página `/sobre/`.
+- **Fotos ilustrativas:** `pub.fotosIlustrativas` (lista de URLs, botão "IA" em cada foto no painel). Selo "Imagem ilustrativa" em cima da foto;
+  ao salvar, a capa vira sempre a 1ª foto real (`validar.ts`). Itanhaém: reais = fotos 4:3 do celular + drone; o resto marcado como ilustrativa.
+- **Campos novos no anúncio:** `iptu`, `andar`, `aceitaFinanciamento` (sim/nao). Vazio = não aparece. Nunca preencher sem o Gustavo informar.
+  "Frente mar" nunca é deduzido; distância 0 = não informada. Lazer em casa de rua aparece como "Área de lazer do imóvel".
+- **Miniaturas:** R2 `miniaturas/<chave>` (640 px), servidas em `/midia/<chave>?m=1` (cai na original se faltar). O painel envia junto.
+- **Fotos das cidades:** padronizadas 3:2 (≤1600 px) + versão `-800.jpg` para cards. Originais em backup só na sessão.
+- **Compartilhamento:** `src/lib/meta.ts` → `og()` com foto real em todas as páginas.
 
 ## Ferramentas desta sessão na nuvem
 - Ambiente `gg-imoveis-litoral`: rede liberada para o site, a Cloudflare e a Higgsfield.

@@ -29,7 +29,10 @@ export interface Imovel {
   caracteristicas: string[];
   lazer: string[];
   imagens: string[];
-  ilustrativas?: boolean; // alguma foto foi feita/decorada com IA: mostra o aviso no anúncio
+  ilustrativas?: boolean; // alguma foto foi feita/decorada com IA (calculado de fotosIlustrativas ao salvar)
+  fotosIlustrativas?: string[]; // quais fotos são ilustrativas: aviso em cima da própria foto; nunca podem ser a capa
+  andar?: number; // apartamento: andar da unidade (vazio = não mostra)
+  aceitaFinanciamento?: "sim" | "nao"; // vazio = não informado (não mostra)
   regiao?: { lat: number; lng: number }; // centro DESLOCADO de um círculo de ~10 km² (calculado no servidor; nunca o ponto real)
 }
 

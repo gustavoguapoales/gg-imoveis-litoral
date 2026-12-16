@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 import type { Imovel } from "@/data/imoveis";
 import { precoImovel } from "@/lib/site";
+import { miniatura } from "@/lib/foto";
 
 // Raio do círculo: π·r² ≈ 10 km² → r ≈ 1,78 km. O centro já vem deslocado do ponto real (calculado no servidor).
 export const RAIO_REGIAO = 1785;
@@ -54,7 +55,7 @@ export function MapaRegioes({ imoveis, centro, zoom = 11, altura = "h-[420px]", 
           const el = document.createElement("a");
           el.href = `/imoveis/${p.slug}/`;
           el.className = "mapa-balao";
-          if (p.imagens[0]) { const img = document.createElement("img"); img.src = p.imagens[0]; img.alt = ""; img.loading = "lazy"; el.appendChild(img); }
+          if (p.imagens[0]) { const img = document.createElement("img"); img.src = miniatura(p.imagens[0]); img.alt = ""; img.loading = "lazy"; el.appendChild(img); }
           const t = document.createElement("strong"); t.textContent = p.titulo; el.appendChild(t);
           const l = document.createElement("span"); l.textContent = `${p.bairro}, ${p.cidade} · região aproximada`; el.appendChild(l);
           const v = document.createElement("span"); v.className = "mapa-preco"; v.textContent = precoImovel(p); el.appendChild(v);

@@ -1,3 +1,4 @@
+import { og } from "@/lib/meta";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Simulador } from "@/components/Simulador";
@@ -11,6 +12,7 @@ export const metadata: Metadata = {
   title: "Simulador de financiamento imobiliário",
   description: "Simule a parcela do financiamento do seu imóvel no litoral paulista: valor financiado, parcela mensal e total pago nas tabelas Price e SAC.",
   alternates: { canonical: "/simulador/" },
+  openGraph: og("Simulador de financiamento imobiliário", "Simule a parcela do financiamento do seu imóvel no litoral paulista: valor financiado, parcela mensal e total pago nas tabelas Price e SAC.", "/simulador/", "/cidades/praia-grande-predios.jpg"),
 };
 
 export default async function PaginaSimulador({ searchParams }: PageProps<"/simulador">) {

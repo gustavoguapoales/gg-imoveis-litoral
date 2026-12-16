@@ -1,3 +1,4 @@
+import { og } from "@/lib/meta";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
@@ -18,9 +19,13 @@ export async function generateMetadata({ params }: PageProps<"/imoveis/[slug]">)
   if (!i) return {};
   return {
     title: `${i.titulo}, ${i.bairro}, ${i.cidade}`,
-    description: `${rotuloFinalidade(i)} em ${i.bairro}, ${i.cidade}: ${i.area} m², ${i.vagas} vagas. ${precoImovel(i)}. ${i.resumo}`,
+    description: [
+      `${rotuloFinalidade(i)} em ${i.bairro}, ${i.cidade}`,
+      [i.area ? `${i.area} m²` : "", i.dormitorios ? `${i.dormitorios} dorm.` : "", i.vagas ? `${i.vagas} ${i.vagas === 1 ? "vaga" : "vagas"}` : ""].filter(Boolean).join(", "),
+      precoImovel(i), i.resumo,
+    ].filter(Boolean).join(". ").slice(0, 300),
     alternates: { canonical: `/imoveis/${i.slug}/` },
-    openGraph: { images: [i.imagens[0]] },
+    openGraph: og(`${i.titulo} | ${precoImovel(i)}`, i.resumo || `${rotuloFinalidade(i)} em ${i.bairro}, ${i.cidade}`, `/imoveis/${i.slug}/`, i.imagens[0]),
   };
 }
 
@@ -33,6 +38,8 @@ export default async function PaginaImovel({ params }: PageProps<"/imoveis/[slug
     notFound();
   }
   const imoveis = await listarPublicos();
+  // "Lazer do condomínio" só para imóvel de condomínio (apartamento ou casa com taxa de condomínio), nunca casa de rua.
+  const emCondominio = ["Apartamento", "Cobertura", "Studio", "Sala comercial"].includes(i.tipo) || !!i.condominio;
 
   const msgInteresse = `Tenho interesse no imóvel Ref ${i.ref} (${i.titulo}, ${i.bairro}, ${i.cidade}). Pode me passar mais informações?`;
   const semelhantes = imoveis.filter((o) => o.slug !== i.slug && (o.cidade === i.cidade || o.tipo === i.tipo)).slice(0, 3);
@@ -55,7 +62,7 @@ export default async function PaginaImovel({ params }: PageProps<"/imoveis/[slug
           <Link href={`/${i.cidade.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/ /g, "-")}/`} className="hover:text-tinta">{i.cidade}</Link> /
           <span className="text-tinta">Ref {i.ref}</span>
         </nav>
-        <Galeria imagens={i.imagens} titulo={i.titulo} ilustrativas={i.ilustrativas} />
+        <Galeria imagens={i.imagens} titulo={i.titulo} ilustrativas={i.fotosIlustrativas ?? []} avisoGeral={!!i.ilustrativas && !i.fotosIlustrativas?.length} />
       </div>
 
       <div className="container-site grid gap-14 py-12 lg:grid-cols-[1fr_380px] lg:py-16">
@@ -64,7 +71,7 @@ export default async function PaginaImovel({ params }: PageProps<"/imoveis/[slug
           <h1 className="mt-3 font-display text-4xl leading-tight md:text-5xl">{i.titulo}</h1>
           <p className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-cinza">
             <span className="flex items-center gap-1.5"><IconePino /> {i.bairro}, {i.cidade} · SP</span>
-            <span className="flex items-center gap-1.5"><IconeOnda /> {distanciaTexto(i.distanciaPraia)}{i.vistaMar ? " · vista mar" : ""}</span>
+            {(i.vistaMar || i.distanciaPraia > 0) && <span className="flex items-center gap-1.5"><IconeOnda /> {[distanciaTexto(i.distanciaPraia), i.vistaMar ? "vista mar" : ""].filter(Boolean).join(" · ")}</span>}
           </p>
 
           <div className="mt-6 flex items-center justify-between gap-4 border-y border-linha py-5 lg:hidden">
@@ -83,7 +90,7 @@ export default async function PaginaImovel({ params }: PageProps<"/imoveis/[slug
             <div className="mt-5 max-w-[68ch] space-y-4 whitespace-pre-line text-[1.05rem] leading-relaxed text-tinta/85">
               {i.descricao.map((p, k) => (<p key={k}>{p}</p>))}
             </div>
-            {i.ilustrativas && <p className="mt-4 text-sm text-cinza">Algumas imagens são ilustrativas, com móveis e decoração sugeridos.</p>}
+            {i.ilustrativas && <p className="mt-4 text-sm text-cinza">As fotos marcadas com “Imagem ilustrativa” mostram móveis, decoração ou acabamento sugeridos. As demais são fotos reais do imóvel.</p>}
           </section>
 
           {(i.caracteristicas.length > 0 || i.lazer.length > 0) && <section className={`mt-12 grid gap-10 ${i.lazer.length && i.caracteristicas.length ? "sm:grid-cols-2" : ""}`}>
@@ -94,7 +101,7 @@ export default async function PaginaImovel({ params }: PageProps<"/imoveis/[slug
               </ul>
             </div>}
             {i.lazer.length > 0 && (<div>
-              <h2 className="font-display text-2xl">Lazer do condomínio</h2>
+              <h2 className="font-display text-2xl">{emCondominio ? "Lazer e áreas do condomínio" : "Área de lazer do imóvel"}</h2>
               <ul className="mt-5 space-y-2.5">
                 {i.lazer.map((c) => (<li key={c} className="flex items-center gap-3"><IconeCheck className="text-mar" /> {c}</li>))}
               </ul>
@@ -132,6 +139,8 @@ export default async function PaginaImovel({ params }: PageProps<"/imoveis/[slug
             <dl className="mt-6 space-y-2 border-t border-linha pt-5 text-sm">
               {i.condominio && (<div className="flex justify-between"><dt className="text-cinza">Condomínio</dt><dd className="tabular-nums">{formatarPreco(i.condominio)}/mês</dd></div>)}
               {i.iptu && (<div className="flex justify-between"><dt className="text-cinza">IPTU</dt><dd className="tabular-nums">{formatarPreco(i.iptu)}/mês</dd></div>)}
+              {i.andar && (<div className="flex justify-between"><dt className="text-cinza">Andar</dt><dd className="tabular-nums">{i.andar}º</dd></div>)}
+              {i.aceitaFinanciamento && (<div className="flex justify-between"><dt className="text-cinza">Aceita financiamento</dt><dd>{i.aceitaFinanciamento === "sim" ? "Sim" : "Não"}</dd></div>)}
               {i.finalidade === "venda" && i.area > 0 && (<div className="flex justify-between"><dt className="text-cinza">Valor por m²</dt><dd className="tabular-nums">{formatarPreco(Math.round(i.preco / i.area))}</dd></div>)}
               {i.finalidade === "aluguel" && (<div className="flex justify-between border-t border-linha pt-2 font-medium"><dt>Total mensal</dt><dd className="tabular-nums">{formatarPreco(i.preco + (i.condominio ?? 0) + (i.iptu ?? 0))}</dd></div>)}
             </dl>

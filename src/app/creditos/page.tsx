@@ -1,3 +1,4 @@
+import { og } from "@/lib/meta";
 import type { Metadata } from "next";
 import { CREDITOS } from "@/data/creditos";
 
@@ -5,6 +6,7 @@ export const metadata: Metadata = {
   title: "Créditos das fotos",
   description: "Autoria e licença das fotos das cidades usadas no site da GG Imóveis Litoral.",
   alternates: { canonical: "/creditos/" },
+  openGraph: og("Créditos das fotos", "Autoria e licença das fotos das cidades usadas no site da GG Imóveis Litoral.", "/creditos/", "/cidades/santos-orla.jpg"),
 };
 
 export default function PaginaCreditos() {

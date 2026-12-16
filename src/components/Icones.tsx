@@ -24,3 +24,6 @@ export const IconeWhatsApp = (p: P) => (
 );
 export const IconeChat = (p: P) => (<svg {...base} {...p}><path d="M5 18.5 3.5 21l.8-4A8 8 0 1 1 8 19.6" /><path d="M8.5 11h.01M12 11h.01M15.5 11h.01" /></svg>);
 export const IconeEnviar = (p: P) => (<svg {...base} {...p}><path d="M4 12 20 4l-4 16-4-7-8-1Z" /><path d="m12 13 8-9" /></svg>);
+export const IconeInstagram = (p: P) => (<svg {...base} {...p}><rect x="3.5" y="3.5" width="17" height="17" rx="5" /><circle cx="12" cy="12" r="4" /><path d="M17.2 6.8h.01" /></svg>);
+export const IconeDrone = (p: P) => (<svg {...base} {...p}><circle cx="5.5" cy="5.5" r="2.5" /><circle cx="18.5" cy="5.5" r="2.5" /><circle cx="5.5" cy="18.5" r="2.5" /><circle cx="18.5" cy="18.5" r="2.5" /><path d="M7.5 7.5 10 10M16.5 7.5 14 10M7.5 16.5 10 14M16.5 16.5 14 14" /><rect x="10" y="10" width="4" height="4" rx="1" /></svg>);
+export const IconeIdiomas = (p: P) => (<svg {...base} {...p}><circle cx="12" cy="12" r="8.5" /><path d="M3.5 12h17M12 3.5c2.4 2.3 3.6 5.1 3.6 8.5s-1.2 6.2-3.6 8.5c-2.4-2.3-3.6-5.1-3.6-8.5S9.6 5.8 12 3.5Z" /></svg>);

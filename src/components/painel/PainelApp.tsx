@@ -135,6 +135,7 @@ function Ficha({ inicial, novo, baseSite, siteHash, servidor, aoSalvar, aoExclui
           const dados = new FormData();
           dados.set("ref", r.pub.ref);
           dados.set("foto", new File([await reduzirFoto(f)], "foto.jpg", { type: "image/jpeg" }));
+          dados.set("miniatura", new File([await reduzirFoto(f, 640, 0.78)], "mini.jpg", { type: "image/jpeg" }));
           const resp = await fetch("/api/painel/fotos/", { method: "POST", body: dados });
           const json = (await resp.json()) as { url?: string; erro?: string };
           if (!resp.ok || !json.url) { setErro(json.erro ?? "Não foi possível enviar a foto."); break; }
@@ -183,9 +184,14 @@ function Ficha({ inicial, novo, baseSite, siteHash, servidor, aoSalvar, aoExclui
     pub("imagens", lista);
   }
 
+  const ilus = r.pub.fotosIlustrativas ?? [];
+  function alternarIlustrativa(src: string) {
+    pub("fotosIlustrativas", ilus.includes(src) ? ilus.filter((u) => u !== src) : [...ilus, src]);
+  }
+
   function removerFoto(k: number) {
     const src = r.pub.imagens[k];
-    pub("imagens", r.pub.imagens.filter((_, j) => j !== k));
+    setR((x) => ({ ...x, pub: { ...x.pub, imagens: x.pub.imagens.filter((_, j) => j !== k), fotosIlustrativas: x.pub.fotosIlustrativas?.filter((u) => u !== src) } }));
     // Foto enviada pelo painel: apaga do armazenamento para liberar espaço.
     if (servidor && src.startsWith("/midia/")) fetch(`/api/painel/fotos/?chave=${encodeURIComponent(src.slice(7))}`, { method: "DELETE" }).catch(() => {});
   }
@@ -260,7 +266,12 @@ function Ficha({ inicial, novo, baseSite, siteHash, servidor, aoSalvar, aoExclui
                 <Campo id="f-cid" rotulo="Cidade"><select id="f-cid" className={inp} value={r.pub.cidade} onChange={(e) => pub("cidade", e.target.value as Cidade)}>{cidades.map((c) => (<option key={c.slug}>{c.nome}</option>))}</select></Campo>
                 <Campo id="f-bai" rotulo="Bairro"><input id="f-bai" className={inp} value={r.pub.bairro} onChange={(e) => pub("bairro", e.target.value)} /></Campo>
                 <Campo id="f-preco" rotulo={r.pub.finalidade === "aluguel" ? "Aluguel mensal (R$)" : "Preço de venda (R$)"}><input id="f-preco" inputMode="numeric" className={inp} value={r.pub.preco ? r.pub.preco.toLocaleString("pt-BR") : ""} onChange={(e) => pub("preco", num(e.target.value))} /></Campo>
-                <Campo id="f-cond" rotulo="Condomínio (R$/mês)"><input id="f-cond" inputMode="numeric" className={inp} value={r.pub.condominio ? r.pub.condominio.toLocaleString("pt-BR") : ""} onChange={(e) => pub("condominio", num(e.target.value) || undefined)} /></Campo>
+                <Campo id="f-cond" rotulo="Condomínio (R$/mês, vazio = não mostra)"><input id="f-cond" inputMode="numeric" className={inp} value={r.pub.condominio ? r.pub.condominio.toLocaleString("pt-BR") : ""} onChange={(e) => pub("condominio", num(e.target.value) || undefined)} /></Campo>
+                <Campo id="f-iptu" rotulo="IPTU (R$/mês, vazio = não mostra)"><input id="f-iptu" inputMode="numeric" className={inp} value={r.pub.iptu ? r.pub.iptu.toLocaleString("pt-BR") : ""} onChange={(e) => pub("iptu", num(e.target.value) || undefined)} /></Campo>
+                {["Apartamento", "Cobertura", "Studio"].includes(r.pub.tipo) && (
+                  <Campo id="f-andar" rotulo="Andar (vazio = não mostra)"><input id="f-andar" inputMode="numeric" className={inp} value={r.pub.andar ? String(r.pub.andar) : ""} onChange={(e) => pub("andar", num(e.target.value) || undefined)} /></Campo>
+                )}
+                <Campo id="f-fin2" rotulo="Aceita financiamento?"><select id="f-fin2" className={inp} value={r.pub.aceitaFinanciamento ?? ""} onChange={(e) => pub("aceitaFinanciamento", (e.target.value || undefined) as Imovel["aceitaFinanciamento"])}><option value="">Não informado</option><option value="sim">Sim</option><option value="nao">Não</option></select></Campo>
                 <div className="grid grid-cols-3 gap-3 sm:col-span-2 sm:grid-cols-6">
                   {([["area", "m²"], ["dormitorios", "Dorm."], ["suites", "Suítes"], ["banheiros", "Banh."], ["vagas", "Vagas"], ["distanciaPraia", "Praia (m)"]] as const).map(([k, rot]) => (
                     <Campo key={k} id={`f-${k}`} rotulo={rot}><input id={`f-${k}`} inputMode="numeric" className={inp} value={String(r.pub[k] ?? "")} onChange={(e) => pub(k, num(e.target.value))} /></Campo>
@@ -268,10 +279,10 @@ function Ficha({ inicial, novo, baseSite, siteHash, servidor, aoSalvar, aoExclui
                 </div>
                 <label htmlFor="f-vista" className="flex items-center gap-2 text-sm font-medium"><input id="f-vista" type="checkbox" className="h-4 w-4 accent-mar" checked={r.pub.vistaMar} onChange={(e) => pub("vistaMar", e.target.checked)} /> Vista para o mar</label>
                 <label htmlFor="f-destaque" className="flex items-center gap-2 text-sm font-medium"><input id="f-destaque" type="checkbox" className="h-4 w-4 accent-mar" checked={r.pub.destaque} onChange={(e) => pub("destaque", e.target.checked)} /> Destaque na página inicial</label>
-                <label htmlFor="f-ilus" className="flex items-center gap-2 text-sm font-medium sm:col-span-2"><input id="f-ilus" type="checkbox" className="h-4 w-4 accent-mar" checked={!!r.pub.ilustrativas} onChange={(e) => pub("ilustrativas", e.target.checked)} /> Algumas fotos são ilustrativas (decoradas ou feitas com IA)</label>
                 <Campo id="f-desc" rotulo="Descrição" largo><textarea id="f-desc" rows={5} className={inp} value={r.pub.descricao.join("\n\n")} onChange={(e) => pub("descricao", e.target.value.split(/\n\s*\n/))} /></Campo>
                 <div className="grid gap-2 sm:col-span-2">
-                  <p className="text-xs font-medium text-cinza">Fotos ({r.pub.imagens.length}) · a 1ª é a capa. Use as setas ou arraste para mudar a ordem.</p>
+                  <p className="text-xs font-medium text-cinza">Fotos ({r.pub.imagens.length}) · a 1ª é a capa. Use as setas ou arraste para mudar a ordem. Toque em “IA” nas fotos decoradas ou feitas com IA: o site mostra “Imagem ilustrativa” em cima delas, e a capa sempre será uma foto real.</p>
+                  {ilus.includes(r.pub.imagens[0] ?? "") && r.pub.imagens.some((u) => !ilus.includes(u)) && <p className="text-xs font-medium text-[#b45309]">A capa está marcada como ilustrativa: ao salvar, a primeira foto real vira a capa.</p>}
                   <div className="flex flex-wrap gap-2">
                     {r.pub.imagens.map((src, k) => (
                       <div key={src.slice(-60) + k} draggable
@@ -281,6 +292,7 @@ function Ficha({ inicial, novo, baseSite, siteHash, servidor, aoSalvar, aoExclui
                         className={`group relative h-24 w-32 cursor-grab overflow-hidden rounded-sm bg-nevoa active:cursor-grabbing ${k === 0 ? "ring-2 ring-latao" : ""}`}>
                         <img src={foto(src)} alt="" draggable={false} className="h-full w-full object-cover" />
                         <span className={`absolute left-1 top-1 rounded-full px-2 py-0.5 text-[10px] font-semibold ${k === 0 ? "bg-latao text-tinta" : "bg-tinta/70 text-white"}`}>{k === 0 ? "Capa" : k + 1}</span>
+                        <button type="button" onClick={() => alternarIlustrativa(src)} aria-pressed={ilus.includes(src)} title="Foto ilustrativa (IA ou decorada)" className={`absolute right-8 top-1 rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${ilus.includes(src) ? "bg-[#f97316] text-white" : "bg-white/85 text-tinta"}`}>IA</button>
                         <button type="button" onClick={() => removerFoto(k)} aria-label={`Remover foto ${k + 1}`} className="absolute right-1 top-1 grid h-6 w-6 place-items-center rounded-full bg-tinta/80 text-white"><IconeFechar width={12} height={12} /></button>
                         <div className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-tinta/70 px-1 py-0.5 text-white">
                           <button type="button" onClick={() => moverFoto(k, k - 1)} disabled={k === 0} aria-label={`Mover foto ${k + 1} para a esquerda`} className="grid h-6 w-6 place-items-center rounded-full text-sm hover:bg-white/20 disabled:opacity-30">‹</button>

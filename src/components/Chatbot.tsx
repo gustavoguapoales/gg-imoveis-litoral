@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { paginaDeImovel } from "./BotaoWhatsFlutuante";
 import { responder, type Contexto, type DadosChat, type Resposta } from "@/lib/chatbot";
-import { IconeChat, IconeEnviar, IconeFechar } from "./Icones";
+import { IconeEnviar, IconeFechar } from "./Icones";
 
 type Mensagem = { de: "bot" | "voce"; resposta: Resposta };
 
@@ -51,6 +51,17 @@ function Balao({ m, aoSugerir }: { m: Mensagem; aoSugerir: (t: string) => void }
   );
 }
 
+export const EVENTO_ABRIR_CHAT = "gg:abrir-chat";
+
+// Link/botão comum (não flutuante) que abre o assistente.
+export function BotaoAssistente({ className, children }: { className?: string; children?: React.ReactNode }) {
+  return (
+    <button type="button" className={className} onClick={() => window.dispatchEvent(new Event(EVENTO_ABRIR_CHAT))}>
+      {children ?? "Tire suas dúvidas com o assistente"}
+    </button>
+  );
+}
+
 export function Chatbot({ dados }: { dados: DadosChat }) {
   const imovel = paginaDeImovel(usePathname());
   const [aberto, setAberto] = useState(false);
@@ -60,6 +71,12 @@ export function Chatbot({ dados }: { dados: DadosChat }) {
   const fim = useRef<HTMLDivElement>(null);
 
   useEffect(() => { fim.current?.scrollIntoView({ block: "end" }); }, [msgs, aberto]);
+  // Sem botão flutuante próprio (só o do WhatsApp fica flutuando): abre por qualquer link <BotaoAssistente />.
+  useEffect(() => {
+    const abrir = () => { setAberto(true); setTimeout(() => document.getElementById("chat-texto")?.focus(), 50); };
+    window.addEventListener(EVENTO_ABRIR_CHAT, abrir);
+    return () => window.removeEventListener(EVENTO_ABRIR_CHAT, abrir);
+  }, []);
 
   function enviar(t: string) {
     const limpo = t.trim();
@@ -72,25 +89,12 @@ export function Chatbot({ dados }: { dados: DadosChat }) {
 
   return (
     <div data-chatbot="" data-chat={JSON.stringify(dados)}>
-      <button
-        type="button"
-        data-abrir-chat=""
-        onClick={() => setAberto((v) => !v)}
-        aria-label={aberto ? "Fechar assistente" : "Abrir assistente virtual"}
-        aria-expanded={aberto}
-        className={`fixed z-30 flex h-14 min-w-14 items-center justify-center gap-2 rounded-full bg-tinta px-4 text-white sm:px-5 shadow-[0_10px_30px_-8px_rgba(4,34,43,0.6)] transition hover:bg-mar ${imovel ? "bottom-[92px] lg:bottom-5" : ""}`}
-        style={imovel ? { right: "max(20px, env(safe-area-inset-right))" } : { right: "calc(max(20px, env(safe-area-inset-right)) + 68px)", bottom: "max(20px, env(safe-area-inset-bottom))" }}
-      >
-        <IconeChat width={22} height={22} />
-        <span className="hidden text-sm font-medium sm:inline">Tire suas dúvidas</span>
-      </button>
-
       <section
         data-painel-chat=""
         hidden={!aberto}
         aria-label="Assistente virtual"
         className="fixed z-40 flex h-[min(560px,calc(100dvh-120px))] w-[min(380px,calc(100vw-32px))] flex-col overflow-hidden rounded-lg border border-linha bg-papel shadow-[0_30px_70px_-20px_rgba(4,34,43,0.45)]"
-        style={{ right: "max(16px, env(safe-area-inset-right))", bottom: imovel ? "150px" : "calc(max(16px, env(safe-area-inset-bottom)) + 72px)" }}
+        style={{ right: "max(16px, env(safe-area-inset-right))", bottom: imovel ? "96px" : "max(16px, env(safe-area-inset-bottom))" }}
       >
         <div className="flex items-center gap-3 bg-tinta px-4 py-3 text-white">
           {/* eslint-disable-next-line @next/next/no-img-element */}

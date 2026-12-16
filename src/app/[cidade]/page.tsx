@@ -1,3 +1,5 @@
+import { og } from "@/lib/meta";
+import { SITE } from "@/lib/site";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -23,7 +25,7 @@ export async function generateMetadata({ params }: PageProps<"/[cidade]">): Prom
     title: `Imóveis em ${c.nome}`,
     description: p.descricaoGoogle,
     alternates: { canonical: `/${c.slug}/` },
-    openGraph: { images: [`/cidades/${p.fotos[0].arquivo}.jpg`] },
+    openGraph: og(`Imóveis em ${c.nome} | ${SITE.nome}`, p.descricaoGoogle, `/${c.slug}/`, `/cidades/${p.fotos[0].arquivo}.jpg`),
   };
 }
 
@@ -39,7 +41,7 @@ export default async function PaginaCidade({ params }: PageProps<"/[cidade]">) {
     <div className="pb-28">
       <section className="relative isolate overflow-hidden bg-tinta pb-16 pt-40 text-white md:pb-20 md:pt-48">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={`/cidades/${capa.arquivo}.jpg`} alt={capa.alt} className="absolute inset-0 -z-10 h-full w-full object-cover" />
+        <img src={`/cidades/${capa.arquivo}.jpg`} srcSet={`/cidades/${capa.arquivo}-800.jpg 800w, /cidades/${capa.arquivo}.jpg 1600w`} sizes="100vw" fetchPriority="high" alt={capa.alt} className="absolute inset-0 -z-10 h-full w-full object-cover" />
         <div className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(4,34,43,0.35)_0%,rgba(4,34,43,0.85)_100%)]" />
         <div className="container-site">
           <p className="rotulo text-[#ffd24d]">{c.coordenadas}</p>
@@ -74,7 +76,7 @@ export default async function PaginaCidade({ params }: PageProps<"/[cidade]">) {
             return (
               <figure key={f.arquivo} className="overflow-hidden rounded-sm">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`/cidades/${f.arquivo}.jpg`} alt={f.alt} loading="lazy" className="aspect-[16/10] w-full object-cover" />
+                <img src={`/cidades/${f.arquivo}-800.jpg`} alt={f.alt} loading="lazy" className="aspect-[16/10] w-full object-cover" />
                 <figcaption className="bg-nevoa px-3 py-1.5 text-[11px] text-cinza">{f.alt}{cr ? ` · Foto: ${cr.autor} (${cr.licenca})` : ""}</figcaption>
               </figure>
             );

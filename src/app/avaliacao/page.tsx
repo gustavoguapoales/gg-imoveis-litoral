@@ -1,3 +1,4 @@
+import { og } from "@/lib/meta";
 import type { Metadata } from "next";
 import { FormWhatsApp } from "@/components/FormWhatsApp";
 import { IconeCheck } from "@/components/Icones";
@@ -6,6 +7,7 @@ export const metadata: Metadata = {
   title: "Avaliação de imóvel gratuita",
   description: "Descubra quanto vale seu imóvel no litoral paulista. Avaliação com base em negócios reais do bairro, sem custo e sem compromisso.",
   alternates: { canonical: "/avaliacao/" },
+  openGraph: og("Avaliação de imóvel gratuita", "Descubra quanto vale seu imóvel no litoral paulista. Avaliação com base em negócios reais do bairro, sem custo e sem compromisso.", "/avaliacao/", "/cidades/santos-predios.jpg"),
 };
 
 const CRITERIOS = ["Vendas e aluguéis recentes no mesmo bairro", "Metragem, andar, vista e posição solar", "Estado de conservação e reformas", "Lazer e custo do condomínio", "Distância da praia e do comércio"];

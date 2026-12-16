@@ -13,6 +13,7 @@ const LINKS = [
   { href: "/#mapa", rotulo: "Mapa" },
   { href: "/drone/", rotulo: "Fotos com drone" },
   { href: "/#regioes", rotulo: "Regiões" },
+  { href: "/sobre/", rotulo: "Sobre" },
   { href: "/contato/", rotulo: "Contato" },
 ];
 
@@ -37,16 +38,21 @@ export function Cabecalho() {
       }`}
     >
       <div className="container-site flex h-20 items-center justify-between gap-6">
-        <Link href="/" aria-label="GG Imóveis Litoral, página inicial" className={`transition-opacity duration-300 ${transparente ? "pointer-events-none opacity-0" : "opacity-100"}`}>
+        <Link href="/" aria-label="GG Imóveis Litoral, página inicial">
           <Logo claro={transparente} />
         </Link>
 
         <nav className={`hidden items-center gap-7 xl:flex ${transparente ? "text-white" : "text-tinta"}`} aria-label="Principal">
-          {LINKS.map((l) => (
-            <Link key={l.href} href={l.href} className="text-[0.92rem] opacity-85 transition hover:opacity-100 hover:text-latao">
-              {l.rotulo}
-            </Link>
-          ))}
+          {LINKS.map((l) => {
+            // Item ativo: sublinhado dourado e texto forte (amarelo sobre fundo claro ficava ilegível).
+            const ativo = !l.href.includes("#") && pathname?.startsWith(l.href.replace(/\/$/, ""));
+            return (
+              <Link key={l.href} href={l.href} aria-current={ativo ? "page" : undefined}
+                className={`border-b-2 py-1 text-[0.92rem] transition ${ativo ? "border-latao font-semibold opacity-100" : "border-transparent opacity-85 hover:opacity-100"} ${transparente ? "hover:text-[#ffd24d]" : "hover:text-mar"}`}>
+                {l.rotulo}
+              </Link>
+            );
+          })}
         </nav>
 
         <div className="flex items-center gap-3">
@@ -75,7 +81,7 @@ export function Cabecalho() {
           <ul className="container-site flex flex-col py-4">
             {LINKS.map((l) => (
               <li key={l.href}>
-                <Link href={l.href} onClick={() => setAberto(false)} className="block border-b border-linha py-4 font-display text-2xl">
+                <Link href={l.href} onClick={() => setAberto(false)} aria-current={!l.href.includes("#") && pathname?.startsWith(l.href.replace(/\/$/, "")) ? "page" : undefined} className="block border-b border-linha py-4 font-display text-2xl aria-[current=page]:text-mar">
                   {l.rotulo}
                 </Link>
               </li>

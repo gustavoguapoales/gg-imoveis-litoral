@@ -24,7 +24,14 @@ export async function POST(req: Request) {
 
   const chave = `imoveis/${ref}/${crypto.randomUUID()}.${ext}`;
   await FOTOS.put(chave, arquivo.stream(), { httpMetadata: { contentType: arquivo.type, cacheControl: "public, max-age=31536000, immutable" } });
-  await DB.prepare("INSERT INTO fotos (chave, ref, bytes) VALUES (?, ?, ?)").bind(chave, ref, arquivo.size).run();
+  // Miniatura opcional (feita no aparelho) para os cards carregarem rápido.
+  const mini = form?.get("miniatura");
+  let bytes = arquivo.size;
+  if (mini instanceof File && mini.type === "image/jpeg" && mini.size <= 400 * 1024) {
+    await FOTOS.put(`miniaturas/${chave}`, mini.stream(), { httpMetadata: { contentType: "image/jpeg", cacheControl: "public, max-age=31536000, immutable" } });
+    bytes += mini.size;
+  }
+  await DB.prepare("INSERT INTO fotos (chave, ref, bytes) VALUES (?, ?, ?)").bind(chave, ref, bytes).run();
   return Response.json({ url: `/midia/${chave}`, bytes: arquivo.size });
 }
 
@@ -34,8 +41,10 @@ export async function DELETE(req: Request) {
   const chave = new URL(req.url).searchParams.get("chave") ?? "";
   if (!CHAVE_FOTO_RE.test(chave)) return Response.json({ erro: "Foto inválida." }, { status: 400 });
   const { DB, FOTOS } = await ambiente();
-  await FOTOS.delete(chave);
+  await FOTOS.delete([chave, `miniaturas/${chave}`]);
   await DB.prepare("DELETE FROM fotos WHERE chave = ?").bind(chave).run();
-  await (caches as unknown as { default: Cache }).default.delete(new URL(`/midia/${chave}`, req.url).toString());
+  const cache = (caches as unknown as { default: Cache }).default;
+  await cache.delete(new URL(`/midia/${chave}`, req.url).toString());
+  await cache.delete(new URL(`/midia/${chave}?m=1`, req.url).toString());
   return Response.json({ ok: true });
 }

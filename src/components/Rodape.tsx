@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { Logo } from "./Logo";
-import { IconeWhatsApp } from "./Icones";
+import { IconeInstagram, IconeWhatsApp } from "./Icones";
+import { BotaoAssistente } from "./Chatbot";
 import { SITE, linkWhatsApp } from "@/lib/site";
+import { GUSTAVO } from "@/data/gustavo";
 import { cidades } from "@/data/imoveis";
 
 export function Rodape() {
@@ -10,10 +12,14 @@ export function Rodape() {
       <div className="container-site grid gap-12 py-16 md:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
         <div className="max-w-xs">
           <Logo claro />
-          <p className="mt-6 text-sm leading-relaxed text-white/60">
-            Corretagem de imóveis no litoral paulista, com atendimento próximo do primeiro contato até a escritura.
+          <p className="mt-6 text-sm leading-relaxed text-white/70">
+            <Link href="/sobre/" className="font-semibold text-white hover:text-[#ffd24d]">{GUSTAVO.nome}</Link>, corretor de imóveis em Santos e na Baixada Santista.
+            Compra, venda e aluguel, com vídeo e drone na divulgação.
           </p>
-          <p className="rotulo mt-6 text-white/45">{SITE.creci}</p>
+          <p className="rotulo mt-5 text-white/60">{SITE.creci}</p>
+          <a href={GUSTAVO.instagramUrl} target="_blank" rel="noopener" className="mt-4 inline-flex items-center gap-2 text-sm text-white hover:text-[#ffd24d]">
+            <IconeInstagram /> @{GUSTAVO.instagram}
+          </a>
         </div>
 
         <div>
@@ -38,6 +44,7 @@ export function Rodape() {
             <li><Link href="/avise-me/" className="hover:text-white">Avise-me de novos imóveis</Link></li>
             <li><Link href="/simulador/" className="hover:text-white">Simulador de financiamento</Link></li>
             <li><Link href="/drone/" className="hover:text-white">Fotos e vídeos com drone</Link></li>
+            <li><Link href="/sobre/" className="hover:text-white">Sobre o Gustavo</Link></li>
             <li><Link href="/#atuacao" className="hover:text-white">Como trabalho</Link></li>
             <li><Link href="/contato/" className="hover:text-white">Contato</Link></li>
             <li><Link href="/creditos/" className="hover:text-white">Créditos das fotos</Link></li>
@@ -51,11 +58,13 @@ export function Rodape() {
           </a>
           <p className="mt-3 text-sm text-white/60">{SITE.email}</p>
           <p className="mt-1 text-sm text-white/60">{SITE.horario}</p>
+          <BotaoAssistente className="mt-4 text-left text-sm text-white underline underline-offset-4 hover:text-[#ffd24d]">Tire suas dúvidas com o assistente do site</BotaoAssistente>
         </div>
       </div>
       <div className="border-t border-white/10">
-        <div className="container-site flex flex-col gap-2 py-6 text-xs text-white/45 sm:flex-row sm:justify-between">
-          <p>© {new Date().getFullYear()} {SITE.nome}. Todos os direitos reservados.</p>
+        {/* pb extra no celular: o botão flutuante do WhatsApp não cobre o texto do rodapé */}
+        <div className="container-site flex flex-col gap-2 pb-24 pt-6 text-xs text-white/55 sm:flex-row sm:justify-between sm:pb-6">
+          <p>© {new Date().getFullYear()} {SITE.nome} · {GUSTAVO.nome} · {SITE.creci}</p>
           <p>Santos · São Vicente · Praia Grande · Guarujá · Bertioga · Mongaguá · Itanhaém</p>
         </div>
       </div>

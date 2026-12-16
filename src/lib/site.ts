@@ -8,7 +8,7 @@ export const SITE = {
   whatsapp: "5513997771730",
   whatsappExibicao: "(13) 99777-1730",
   email: "contato@ggimoveislitoral.com", // configurar o Roteamento de e-mail na Cloudflare
-  creci: "CRECI-SP 323268",
+  creci: "CRECI-SP 323268-F",
   horario: "Segunda a sábado, das 9h às 19h",
 };
 

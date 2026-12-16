@@ -8,6 +8,7 @@ import { Chatbot } from "@/components/Chatbot";
 import { montarDadosChat } from "@/lib/chatbot-dados";
 import { listarPublicos } from "@/lib/banco";
 import { SITE } from "@/lib/site";
+import { og } from "@/lib/meta";
 import { SomenteSite } from "@/components/SomenteSite";
 import { Rastreador } from "@/components/Rastreador";
 
@@ -19,7 +20,8 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
   title: { default: `${SITE.nome} | Imóveis para comprar e alugar no litoral paulista`, template: `%s | ${SITE.nome}` },
   description: SITE.descricao,
-  openGraph: { type: "website", locale: "pt_BR", siteName: SITE.nome },
+  openGraph: og(`${SITE.nome} · Corretor de imóveis no litoral paulista`, SITE.descricao, "/"),
+  twitter: { card: "summary_large_image" },
   alternates: { canonical: "/" },
   robots: SITE.indexar ? undefined : { index: false, follow: false },
 };
