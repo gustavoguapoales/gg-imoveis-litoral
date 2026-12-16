@@ -105,13 +105,13 @@ WhatsApp (13) 99777-1730. Atende Santos, São Vicente, Praia Grande, Guarujá, B
 - Captações do pai do Gustavo (construtor), casas TÉRREAS com piscina e área gourmet com churrasqueira:
   projeto de **2 casas, R$ 450 mil cada** (fase final de obra; fotos reais + IA em `previa/divulgacao/2-casas-450mil/`) e
   projeto de **4 casas, R$ 550 mil cada** (na fundação; drone + IA em `previa/divulgacao/4-casas-550mil/`). Faltam bairro, cidade e metragens.
-- Pendências: Perfil da Empresa no Google;
+- Pendências: completar o Perfil da Empresa no Google (ver lista);
   trocar a senha do painel, porque ela foi digitada no chat.
 
 ## Lista de melhorias até o fim de 2026 (combinado em 15/12/2026; marcar [x] ao concluir)
 O Gustavo vai completando aos poucos. Lembrar dele no início das sessões do que falta.
 - [x] Google Search Console (verificado em 16/12/2026 por registro TXT na Cloudflare; Gustavo envia o sitemap.xml)
-- [ ] Perfil da Empresa no Google / Maps
+- [x] Perfil da Empresa no Google / Maps (criado e verificado em 16/12/2026, categoria "Agente imobiliário", sem endereço visível, área de atendimento nas 7 cidades; site com `?origem=google-perfil`). FALTA: nome "GG Imóveis Litoral", logo, horário real, descrição, serviços, Instagram e o link de avaliação → botão "Avalie no Google" no site
 - [x] Páginas por cidade (Santos, São Vicente, Praia Grande, Guarujá, Mongaguá, Itanhaém) (16/12/2026)
 - [ ] Seção "Sobre o Gustavo" (falta foto profissional + 3–4 dados: tempo de atuação, cidades que conhece etc.)
 - [ ] Depoimentos de clientes (2–3, com autorização)
