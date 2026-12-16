@@ -79,12 +79,12 @@ WhatsApp (13) 99777-1730. Atende Santos, São Vicente, Praia Grande, Guarujá, M
 - Captações do pai do Gustavo (construtor), casas TÉRREAS com piscina e área gourmet com churrasqueira:
   projeto de **2 casas, R$ 450 mil cada** (fase final de obra; fotos reais + IA em `previa/divulgacao/2-casas-450mil/`) e
   projeto de **4 casas, R$ 550 mil cada** (na fundação; drone + IA em `previa/divulgacao/4-casas-550mil/`). Faltam bairro, cidade e metragens.
-- Pendências: Search Console e Perfil da Empresa no Google;
+- Pendências: Perfil da Empresa no Google;
   trocar a senha do painel, porque ela foi digitada no chat.
 
 ## Lista de melhorias até o fim de 2026 (combinado em 15/12/2026; marcar [x] ao concluir)
 O Gustavo vai completando aos poucos. Lembrar dele no início das sessões do que falta.
-- [ ] Google Search Console (falta o Gustavo mandar o código google-site-verification)
+- [x] Google Search Console (verificado em 16/12/2026 por registro TXT na Cloudflare; Gustavo envia o sitemap.xml)
 - [ ] Perfil da Empresa no Google / Maps
 - [ ] Páginas por cidade (Santos, São Vicente, Praia Grande, Guarujá, Mongaguá, Itanhaém)
 - [ ] Seção "Sobre o Gustavo" (falta foto profissional + 3–4 dados: tempo de atuação, cidades que conhece etc.)
