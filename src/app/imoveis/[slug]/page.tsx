@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { CardImovel, distanciaTexto, Especificacoes, rotuloFinalidade } from "@/components/CardImovel";
 import { FormContato } from "@/components/FormContato";
 import { Galeria } from "@/components/Galeria";
 import { BotaoInteresse } from "@/components/BotaoInteresse";
 import { IconeCheck, IconeOnda, IconePino } from "@/components/Icones";
-import { listarPublicos, obterPublico } from "@/lib/banco";
+import { listarPublicos, obterPublico, slugAtual } from "@/lib/banco";
 import { formatarPreco, precoImovel, SITE } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
@@ -26,7 +26,11 @@ export async function generateMetadata({ params }: PageProps<"/imoveis/[slug]">)
 export default async function PaginaImovel({ params }: PageProps<"/imoveis/[slug]">) {
   const { slug } = await params;
   const i = await obterPublico(slug);
-  if (!i) notFound();
+  if (!i) {
+    const novo = await slugAtual(slug); // link antigo de um imóvel que mudou de endereço
+    if (novo) permanentRedirect(`/imoveis/${novo}/`);
+    notFound();
+  }
   const imoveis = await listarPublicos();
 
   const msgInteresse = `Tenho interesse no imóvel Ref ${i.ref} (${i.titulo}, ${i.bairro}, ${i.cidade}). Pode me passar mais informações?`;

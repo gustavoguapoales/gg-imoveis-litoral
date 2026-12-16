@@ -30,6 +30,15 @@ export async function obterPublico(slug: string): Promise<Imovel | null> {
   return l ? (JSON.parse(l.publico) as Imovel) : null;
 }
 
+// Endereço atual de um imóvel que mudou de endereço (para redirecionar links antigos).
+export async function slugAtual(antigo: string): Promise<string | null> {
+  const { DB } = await ambiente();
+  const l = await DB.prepare(
+    `SELECT i.slug FROM redirecionamentos r JOIN imoveis i ON i.ref = r.ref WHERE r.de = ? AND i.status IN (${NO_SITE.map(() => "?").join(",")})`,
+  ).bind(antigo, ...NO_SITE).first<{ slug: string }>();
+  return l?.slug ?? null;
+}
+
 // ---------- Painel (somente rotas protegidas) ----------
 
 export async function listarTodos(): Promise<Registro[]> {
@@ -42,20 +51,31 @@ export async function listarTodos(): Promise<Registro[]> {
 const slugify = (t: string) =>
   t.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 80);
 
+// Endereço do imóvel: título (sem "(cópia)") + cidade, se o título não tiver, + Ref. Ex.: casa-com-piscina-itanhaem-gg-0207.
+function gerarSlug(p: Imovel): string {
+  const titulo = slugify(p.titulo.replace(/\(c[oó]pia\)/gi, "")).slice(0, 70).replace(/-$/, "");
+  const cidade = slugify(p.cidade);
+  return [titulo, titulo.includes(cidade) ? "" : cidade, p.ref.toLowerCase()].filter(Boolean).join("-");
+}
+
 export async function salvar(r: Registro): Promise<Registro> {
   const { DB } = await ambiente();
   const { status, ...privado } = r.priv;
-  const existente = await DB.prepare("SELECT slug FROM imoveis WHERE ref = ?").bind(r.pub.ref).first<{ slug: string }>();
-  // Imóvel novo ganha um endereço (slug) a partir do título; o de um imóvel existente nunca muda (preserva links e Google).
-  let slug = existente?.slug ?? slugify(`${r.pub.titulo} ${r.pub.cidade}`);
-  if (!existente) {
-    const repetido = await DB.prepare("SELECT 1 FROM imoveis WHERE slug = ?").bind(slug).first();
-    if (repetido) slug = `${slug}-${r.pub.ref.toLowerCase()}`;
+  const existente = await DB.prepare("SELECT slug, status FROM imoveis WHERE ref = ?").bind(r.pub.ref).first<{ slug: string; status: string }>();
+  // O endereço (slug) acompanha o título enquanto o imóvel é Rascunho; depois de publicado fica fixo (preserva links e Google).
+  // Se mudar, o endereço antigo continua funcionando (redireciona para o novo).
+  let slug = existente?.slug ?? gerarSlug(r.pub);
+  if (existente && existente.status === "Rascunho") {
+    const novo = gerarSlug(r.pub);
+    if (novo !== existente.slug) {
+      await DB.prepare("INSERT OR REPLACE INTO redirecionamentos (de, ref) VALUES (?, ?)").bind(existente.slug, r.pub.ref).run();
+      slug = novo;
+    }
   }
   const pub: Imovel = { ...r.pub, slug };
   if (existente) {
-    await DB.prepare("UPDATE imoveis SET status = ?, publico = ?, privado = ?, atualizado_em = datetime('now') WHERE ref = ?")
-      .bind(status, JSON.stringify(pub), JSON.stringify(privado), pub.ref).run();
+    await DB.prepare("UPDATE imoveis SET slug = ?, status = ?, publico = ?, privado = ?, atualizado_em = datetime('now') WHERE ref = ?")
+      .bind(slug, status, JSON.stringify(pub), JSON.stringify(privado), pub.ref).run();
   } else {
     await DB.prepare("INSERT INTO imoveis (ref, slug, status, publico, privado, ordem) VALUES (?, ?, ?, ?, ?, -1)")
       .bind(pub.ref, slug, status, JSON.stringify(pub), JSON.stringify(privado)).run();
