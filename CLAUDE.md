@@ -64,6 +64,11 @@ WhatsApp (13) 99777-1730. Atende Santos, São Vicente, Praia Grande, Guarujá, B
 - **Tipos "Galpão" e "Terreno"** (16/12/2026): em `tipos`; `ehComercial()` (Sala comercial, Galpão, Terreno) esconde dormitórios/suítes; Terreno mostra "Área do terreno".
 - **Campos novos no anúncio:** `iptu`, `andar`, `aceitaFinanciamento` (sim/nao). Vazio = não aparece. Nunca preencher sem o Gustavo informar.
   "Frente mar" nunca é deduzido; distância 0 = não informada. Lazer em casa de rua aparece como "Área de lazer do imóvel".
+- **Marca d'água** (16/12/2026): logo pequeno no canto inferior direito + "ggimoveislitoral.com" clarinho no meio, GRAVADOS na foto.
+  Fotos novas: `reduzirFoto()` em `src/lib/foto.ts` (painel e /anunciar). Fotos antigas: `scripts/fotos/marca-dagua.py` (mesmo desenho);
+  as 124 fotos existentes ganharam chave nova `<uuid>-gg.jpg` (a CDN guardava as antigas; a chave da API não pode limpar cache).
+  **Originais sem marca** guardados no R2 em `originais/<chave antiga>` (não são servidos: `CHAVE_FOTO_RE` só aceita `imoveis/`).
+  As chaves antigas foram sobrescritas com a versão com marca (podem ser apagadas depois). Fotos das cidades (Wikimedia) NÃO levam marca: não são do Gustavo.
 - **Miniaturas:** R2 `miniaturas/<chave>` (640 px), servidas em `/midia/<chave>?m=1` (cai na original se faltar). O painel envia junto.
 - **Fotos das cidades:** padronizadas 3:2 (≤1600 px) + versão `-800.jpg` para cards. Originais em backup só na sessão.
 - **Compartilhamento:** `src/lib/meta.ts` → `og()` com foto real em todas as páginas.
