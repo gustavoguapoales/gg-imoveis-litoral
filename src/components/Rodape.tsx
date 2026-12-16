@@ -21,7 +21,7 @@ export function Rodape() {
           <ul className="mt-5 space-y-2.5 text-sm">
             {cidades.map((c) => (
               <li key={c.slug}>
-                <Link href={`/imoveis/?cidade=${c.slug}`} className="hover:text-white">
+                <Link href={`/${c.slug}/`} className="hover:text-white">
                   Imóveis em {c.nome}
                 </Link>
               </li>
@@ -35,7 +35,9 @@ export function Rodape() {
             <li><Link href="/imoveis/" className="hover:text-white">Todos os imóveis</Link></li>
             <li><Link href="/anunciar/" className="hover:text-white">Anunciar imóvel</Link></li>
             <li><Link href="/avaliacao/" className="hover:text-white">Avaliação gratuita</Link></li>
-            <li><Link href="/drone/" className="hover:text-white">Fotos com drone</Link></li>
+            <li><Link href="/avise-me/" className="hover:text-white">Avise-me de novos imóveis</Link></li>
+            <li><Link href="/simulador/" className="hover:text-white">Simulador de financiamento</Link></li>
+            <li><Link href="/drone/" className="hover:text-white">Fotos e vídeos com drone</Link></li>
             <li><Link href="/#atuacao" className="hover:text-white">Como trabalho</Link></li>
             <li><Link href="/contato/" className="hover:text-white">Contato</Link></li>
             <li><Link href="/creditos/" className="hover:text-white">Créditos das fotos</Link></li>

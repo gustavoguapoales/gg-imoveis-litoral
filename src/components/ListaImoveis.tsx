@@ -1,11 +1,13 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
+import Link from "next/link";
 import { cidades, tipos, type Imovel } from "@/data/imoveis";
 import { CardImovel } from "./CardImovel";
 import { exemploValor, FINALIDADES } from "./BuscaRapida";
 import { CampoValor } from "./CampoValor";
+import { MapaRegioes } from "./MapaRegioes";
 
 const ORDENS = [
   { valor: "", rotulo: "Mais recentes" },
@@ -78,6 +80,8 @@ function ListaVisual({ f, lista, ativos, definir, limpar }: {
   definir: (chave: keyof Filtros, valor: string) => void;
   limpar: () => void;
 }) {
+  const [verMapa, setVerMapa] = useState(false);
+  const cidade = cidades.find((c) => c.slug === f.cidade);
   return (
     <>
       <div className="sticky top-20 z-20 -mx-[max(20px,env(safe-area-inset-left,0px))] border-b border-linha bg-papel/95 px-[max(20px,env(safe-area-inset-left,0px))] py-4 backdrop-blur md:-mx-10 md:px-10">
@@ -131,12 +135,28 @@ function ListaVisual({ f, lista, ativos, definir, limpar }: {
         <p className="text-sm text-cinza" aria-live="polite">
           <strong className="font-semibold text-tinta">{lista.length}</strong> {lista.length === 1 ? "imóvel encontrado" : "imóveis encontrados"}
         </p>
-        {ativos > 0 && (
-          <button type="button" onClick={limpar} className="text-sm text-mar underline underline-offset-4 hover:text-latao-escuro">
-            Limpar filtros
+        <div className="flex flex-wrap items-center justify-end gap-x-5 gap-y-2">
+          {ativos > 0 && (
+            <button type="button" onClick={limpar} className="text-sm text-mar underline underline-offset-4 hover:text-latao-escuro">
+              Limpar filtros
+            </button>
+          )}
+          <button type="button" onClick={() => setVerMapa((v) => !v)} aria-expanded={verMapa}
+            className="rounded-full border border-tinta/25 px-4 py-2 text-sm font-medium hover:border-tinta">
+            {verMapa ? "Esconder mapa" : "Ver no mapa"}
           </button>
-        )}
+        </div>
       </div>
+      {cidade && (
+        <p className="-mt-4 mb-6 text-sm text-cinza">
+          Conheça a cidade: <Link href={`/${cidade.slug}/`} className="text-mar underline underline-offset-4">tudo sobre imóveis em {cidade.nome}</Link>
+        </p>
+      )}
+      {verMapa && (
+        <div className="mb-10">
+          <MapaRegioes imoveis={lista} centro={cidade?.centro} zoom={cidade ? 12 : 10} />
+        </div>
+      )}
 
       {lista.length > 0 ? (
         <div className="grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
@@ -148,6 +168,7 @@ function ListaVisual({ f, lista, ativos, definir, limpar }: {
           <p className="mx-auto mt-3 max-w-md text-cinza">
             Me conte o que você procura pelo WhatsApp. Muitos imóveis chegam antes de serem anunciados.
           </p>
+          <Link href="/avise-me/" className="mt-5 inline-block rounded-full bg-tinta px-6 py-3 text-sm font-medium text-white hover:bg-mar">Avise-me quando entrar um imóvel assim</Link>
         </div>
       )}
     </>

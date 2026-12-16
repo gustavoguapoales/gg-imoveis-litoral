@@ -30,6 +30,7 @@ export interface Imovel {
   lazer: string[];
   imagens: string[];
   ilustrativas?: boolean; // alguma foto foi feita/decorada com IA: mostra o aviso no anúncio
+  regiao?: { lat: number; lng: number }; // centro DESLOCADO de um círculo de ~10 km² (calculado no servidor; nunca o ponto real)
 }
 
 const img = (n: string) => `/fotos/${n}.jpg`;
@@ -458,12 +459,13 @@ export const imoveis: Imovel[] = [
   },
 ];
 
-export const cidades: { nome: Cidade; slug: string; imagem: string; coordenadas: string; texto: string; bairros: string[] }[] = [
+export const cidades: { nome: Cidade; slug: string; imagem: string; coordenadas: string; centro: [number, number]; texto: string; bairros: string[] }[] = [
   {
     nome: "Santos",
     slug: "santos",
     imagem: "/cidades/santos-orla.jpg",
     coordenadas: "23°57′S · 46°19′O",
+    centro: [-23.9535, -46.3330],
     texto: "A maior orla ajardinada do país, com infraestrutura completa e bairros para todos os perfis.",
     bairros: ["Gonzaga", "Boqueirão", "Embaré", "Aparecida", "Ponta da Praia", "José Menino"],
   },
@@ -472,6 +474,7 @@ export const cidades: { nome: Cidade; slug: string; imagem: string; coordenadas:
     slug: "sao-vicente",
     imagem: "/cidades/sao-vicente-itarare.jpg",
     coordenadas: "23°58′S · 46°23′O",
+    centro: [-23.9631, -46.3919],
     texto: "A primeira vila do Brasil, com praias tranquilas e ótimo custo-benefício perto de Santos.",
     bairros: ["Itararé", "Gonzaguinha", "Centro", "Boa Vista"],
   },
@@ -480,6 +483,7 @@ export const cidades: { nome: Cidade; slug: string; imagem: string; coordenadas:
     slug: "praia-grande",
     imagem: "/cidades/praia-grande-orla.jpg",
     coordenadas: "24°00′S · 46°24′O",
+    centro: [-24.0058, -46.4028],
     texto: "Prédios novos com lazer completo e uma orla extensa, muito procurada por famílias.",
     bairros: ["Canto do Forte", "Boqueirão", "Guilhermina", "Aviação", "Tupi", "Ocian"],
   },
@@ -488,6 +492,7 @@ export const cidades: { nome: Cidade; slug: string; imagem: string; coordenadas:
     slug: "guaruja",
     imagem: "/cidades/guaruja-pitangueiras.jpg",
     coordenadas: "23°59′S · 46°15′O",
+    centro: [-23.9888, -46.2580],
     texto: "Praias famosas, condomínios de alto padrão e o melhor do litoral para veraneio.",
     bairros: ["Pitangueiras", "Enseada", "Astúrias", "Tombo", "Jardim Acapulco", "Pernambuco"],
   },
@@ -496,6 +501,7 @@ export const cidades: { nome: Cidade; slug: string; imagem: string; coordenadas:
     slug: "mongagua",
     imagem: "/cidades/mongagua-vista-mar.jpg",
     coordenadas: "24°05′S · 46°37′O",
+    centro: [-24.0934, -46.6205],
     texto: "Praias tranquilas, a famosa plataforma de pesca e preços acessíveis para morar ou veranear.",
     bairros: ["Centro", "Vera Cruz", "Agenor de Campos", "Itaóca", "Flórida Mirim"],
   },
@@ -504,6 +510,7 @@ export const cidades: { nome: Cidade; slug: string; imagem: string; coordenadas:
     slug: "itanhaem",
     imagem: "/cidades/itanhaem-praia.jpg",
     coordenadas: "24°11′S · 46°47′O",
+    centro: [-24.1830, -46.7889],
     texto: "Rio, mar e mata atlântica em uma das cidades mais antigas do país, com casas amplas e clima de interior.",
     bairros: ["Centro", "Praia dos Sonhos", "Cibratel", "Suarão", "Belas Artes"],
   },

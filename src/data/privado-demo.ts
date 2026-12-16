@@ -2,8 +2,10 @@
 // Na versão final estes dados ficam no banco de dados (Cloudflare D1), protegidos por login,
 // e NUNCA entram no código nem no GitHub.
 
-export type StatusImovel = "Rascunho" | "Disponível" | "Reservado" | "Vendido" | "Alugado" | "Suspenso";
-export const STATUS: StatusImovel[] = ["Rascunho", "Disponível", "Reservado", "Vendido", "Alugado", "Suspenso"];
+export type StatusImovel = "Aguardando avaliação" | "Rascunho" | "Disponível" | "Reservado" | "Vendido" | "Alugado" | "Suspenso";
+export const STATUS: StatusImovel[] = ["Aguardando avaliação", "Rascunho", "Disponível", "Reservado", "Vendido", "Alugado", "Suspenso"];
+// Nunca foram publicados: a Ref e o endereço (slug) ainda podem mudar. "Aguardando avaliação" = enviado pelo proprietário no site.
+export const NAO_PUBLICADOS: StatusImovel[] = ["Aguardando avaliação", "Rascunho"];
 // Só estes status aparecem no site. "Rascunho" fica só no painel até o corretor clicar em "Publicar no site".
 export const NO_SITE: StatusImovel[] = ["Disponível", "Reservado"];
 export const LOCAIS_CHAVES = ["Com o corretor", "Com o proprietário", "Na portaria", "Com o caseiro", "Outro"];
@@ -23,6 +25,7 @@ export interface DadosPrivados {
   exclusividadeAte: string; // AAAA-MM-DD
   captadoEm: string; // AAAA-MM-DD
   observacoes: string;
+  localizacao?: { lat: number; lng: number }; // ponto marcado no painel (privado); o site só recebe uma região deslocada
 }
 
 // Datas relativas a hoje, para o protótipo sempre mostrar exclusividades a vencer.

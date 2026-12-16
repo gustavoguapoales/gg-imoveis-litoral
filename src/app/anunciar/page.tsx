@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { FormWhatsApp } from "@/components/FormWhatsApp";
+import { FormAnunciar } from "@/components/FormAnunciar";
 import { IconeArea, IconeBanho, IconeCama, IconeCheck, IconeVaga } from "@/components/Icones";
 import { listarPublicos } from "@/lib/banco";
 import { formatarPreco } from "@/lib/site";
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 };
 
 const ETAPAS = [
-  { titulo: "Você envia os dados", texto: "Preencha o formulário. As fotos podem ir depois, direto pelo WhatsApp." },
+  { titulo: "Você envia os dados", texto: "Preencha o formulário e, se quiser, já mande as fotos. Nada vai para o site sem a minha conferência." },
   { titulo: "Visita e avaliação", texto: "Visito o imóvel, confirmo as informações e sugiro o valor de mercado." },
   { titulo: "Anúncio no ar", texto: "Fotos profissionais, anúncio aqui no site, nos portais e nas redes sociais." },
 ];
@@ -69,25 +69,7 @@ export default async function PaginaAnunciar() {
           <h2 className="font-display text-3xl">Dados do imóvel</h2>
           <p className="mt-2 text-cinza">Quanto mais detalhes, mais rápido eu preparo o anúncio.</p>
           <div className="mt-8">
-            <FormWhatsApp
-              id="anunciar"
-              interesse="Quer anunciar imóvel"
-              cabecalho="Olá! Quero anunciar meu imóvel com a GG Imóveis Litoral."
-              botao="Enviar cadastro"
-              campos={[
-                { nome: "finalidade", rotulo: "Quero", tipo: "select", opcoes: ["Vender", "Alugar", "Vender ou alugar"] },
-                { nome: "tipo", rotulo: "Tipo de imóvel", tipo: "select", opcoes: ["Apartamento", "Casa", "Cobertura", "Studio", "Sala comercial", "Terreno"] },
-                { nome: "cidade", rotulo: "Cidade", tipo: "select", opcoes: ["Santos", "São Vicente", "Praia Grande", "Guarujá", "Mongaguá", "Itanhaém", "Outra"] },
-                { nome: "bairro", rotulo: "Bairro", obrigatorio: true, placeholder: "Ex.: Gonzaga" },
-                { nome: "area", rotulo: "Área útil (m²)", tipo: "number", placeholder: "Ex.: 85" },
-                { nome: "dormitorios", rotulo: "Dormitórios", tipo: "select", opcoes: ["Nenhum", "1", "2", "3", "4 ou mais"] },
-                { nome: "vagas", rotulo: "Vagas de garagem", tipo: "select", opcoes: ["Nenhuma", "1", "2", "3 ou mais"] },
-                { nome: "valor", rotulo: "Valor pretendido", placeholder: "Ex.: R$ 650 mil ou R$ 2.500/mês" },
-                { nome: "descricao", rotulo: "Conte mais sobre o imóvel", tipo: "textarea", placeholder: "Vista mar, reformado, lazer do condomínio, distância da praia..." },
-                { nome: "nome", rotulo: "Seu nome", obrigatorio: true },
-                { nome: "telefone", rotulo: "Telefone / WhatsApp", tipo: "tel", obrigatorio: true, placeholder: "(13) 90000-0000" },
-              ]}
-            />
+            <FormAnunciar />
           </div>
         </div>
       </div>

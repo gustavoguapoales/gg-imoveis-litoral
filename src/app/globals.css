@@ -59,3 +59,12 @@ body {
 
 /* Nada pode passar da largura da tela no celular (carrosséis). */
 html, body { overflow-x: clip; }
+
+/* Balão do mapa de regiões (Leaflet) */
+.mapa-balao { display: flex; flex-direction: column; gap: 2px; color: var(--color-tinta); text-decoration: none; font-family: inherit; }
+.mapa-balao img { width: 100%; height: 110px; object-fit: cover; border-radius: 2px; margin-bottom: 6px; }
+.mapa-balao strong { font-size: 0.95rem; line-height: 1.25; }
+.mapa-balao span { font-size: 0.78rem; color: var(--color-cinza); }
+.mapa-balao .mapa-preco { font-size: 0.95rem; font-weight: 600; color: var(--color-tinta); margin-top: 2px; }
+.mapa-balao .mapa-ver { color: var(--color-mar); font-weight: 500; }
+.leaflet-container { font-family: inherit; z-index: 0; }

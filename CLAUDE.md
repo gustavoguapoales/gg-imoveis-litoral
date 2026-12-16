@@ -38,6 +38,16 @@ WhatsApp (13) 99777-1730. Atende Santos, São Vicente, Praia Grande, Guarujá, M
 - **Visitas e leads** (`/painel/visitas`): tabela `visitas` (anônima, sem IP), gravada por `src/components/Rastreador.tsx` → `/api/visita`;
   origem em `src/lib/origem.ts` (links com `?origem=qr-...` ou `utm_*`); cidade vem do `cf` da Cloudflare; `clientes.sessao` liga lead à visita.
   Robôs e navegadores headless são ignorados (para testar com Playwright, use um userAgent normal).
+- **Páginas novas (16/12/2026):** cidades em `/santos/`, `/sao-vicente/`... (`src/app/[cidade]`, textos em `src/data/paginas-cidades.ts`),
+  `/drone/` (sem preço/prazo inventado), `/simulador/` (Price e SAC; `?ref=` puxa o valor do imóvel), `/avise-me/`.
+- **Mapa** (Leaflet + OpenStreetMap, grátis): no painel o Gustavo toca no mapa (`priv.localizacao`, PRIVADO); ao salvar, o servidor
+  sorteia uma vez um centro deslocado 300 m–1 km (`pub.regiao`, 3 casas decimais) e o site desenha círculo de raio 1,785 km (~10 km²).
+  Sem ponto marcado = imóvel não aparece no mapa.
+- **Anunciar pelo site** (`/api/anunciar`): cria imóvel com status `Aguardando avaliação` (não aparece no site; aviso por e-mail e faixa laranja no painel).
+- **Avise-me** (tabelas `alertas`, `alertas_avisos`): ao imóvel ENTRAR no site (de não publicado para Disponível/Reservado) `src/lib/alertas.ts`
+  manda e-mail ao Gustavo com quem combina e links de WhatsApp prontos; aviso ao cliente é manual em `/painel/avisos`
+  (o binding EMAIL só entrega para o e-mail do Gustavo; enviar para clientes teria custo). Cancelar: `/avise-me/cancelar/?t=TOKEN` (POST).
+  Limite anti-abuso por IP na tabela `envios_site`.
 - **Assistente do site:** `src/lib/chatbot.ts` (lógica) e `src/lib/chatbot-dados.ts` (respostas). Sem IA paga.
 
 ## Ferramentas desta sessão na nuvem
@@ -90,17 +100,17 @@ WhatsApp (13) 99777-1730. Atende Santos, São Vicente, Praia Grande, Guarujá, M
 O Gustavo vai completando aos poucos. Lembrar dele no início das sessões do que falta.
 - [x] Google Search Console (verificado em 16/12/2026 por registro TXT na Cloudflare; Gustavo envia o sitemap.xml)
 - [ ] Perfil da Empresa no Google / Maps
-- [ ] Páginas por cidade (Santos, São Vicente, Praia Grande, Guarujá, Mongaguá, Itanhaém)
+- [x] Páginas por cidade (Santos, São Vicente, Praia Grande, Guarujá, Mongaguá, Itanhaém) (16/12/2026)
 - [ ] Seção "Sobre o Gustavo" (falta foto profissional + 3–4 dados: tempo de atuação, cidades que conhece etc.)
 - [ ] Depoimentos de clientes (2–3, com autorização)
 - [ ] Vídeo de drone próprio na abertura do site
-- [ ] Simulador de financiamento
-- [ ] Mapa na busca (localização aproximada, sem endereço)
-- [ ] "Avise-me de novos imóveis" (cliente deixa WhatsApp + o que procura)
-- [ ] Títulos diferentes para os 3 aptos de Mongaguá (MON0001/0002/0003)
+- [x] Simulador de financiamento (16/12/2026)
+- [x] Mapa na busca (localização aproximada, sem endereço) (16/12/2026). FALTA o Gustavo marcar no painel o ponto dos imóveis atuais
+- [x] "Avise-me de novos imóveis" (cliente deixa WhatsApp + o que procura) (16/12/2026)
+- [x] Títulos diferentes para os 3 aptos de Mongaguá (MON0001/0002/0003) (16/12/2026)
 - [ ] Trocar a senha do painel
 - [ ] Planilhas automáticas (precisa configuração no Google junto com o Gustavo)
-- [ ] (opcional) "Anunciar imóvel" criar rascunho "Aguardando avaliação" no painel, com fotos
+- [x] (opcional) "Anunciar imóvel" criar rascunho "Aguardando avaliação" no painel, com fotos (16/12/2026)
 
 - Ideias combinadas: qualificação de clientes antes do WhatsApp, planilhas por cliente (Google Sheets),
   lembretes da faculdade (Google Agenda e Classroom pelo Gmail).

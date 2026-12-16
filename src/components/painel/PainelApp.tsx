@@ -4,6 +4,7 @@
 // PROTÓTIPO do painel do corretor. Sem servidor: os dados vêm de exemplos e as alterações
 // ficam só neste navegador. A versão real (modo servidor) usa senha e o banco Cloudflare D1.
 
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import type { Cidade, Finalidade, Imovel, Tipo } from "@/data/imoveis";
 import { cidades, tipos } from "@/data/imoveis";
@@ -11,6 +12,8 @@ import { LOCAIS_CHAVES, NO_SITE, STATUS, type DadosPrivados, type StatusImovel }
 import { precoImovel } from "@/lib/site";
 import { IconeChevron, IconeFechar, IconeLupa, IconeWhatsApp } from "../Icones";
 import { proximaRefDe } from "@/lib/referencia";
+import { reduzirFoto } from "@/lib/foto";
+import { MapaMarcar } from "./MapaMarcar";
 
 type Registro = { pub: Imovel; priv: DadosPrivados };
 // Modo servidor: dados vêm do banco (D1) e são salvos pela API protegida. Sem isso, é o protótipo local.
@@ -18,16 +21,6 @@ export type DadosServidor = { usuario: string; registros: Registro[]; bytesFotos
 const LIMITE_FOTOS = 8 * 1024 ** 3;
 const mb = (b: number) => (b / 1024 ** 2).toLocaleString("pt-BR", { maximumFractionDigits: 1 });
 
-// Reduz a foto no próprio aparelho antes de enviar (máx. 1600 px, JPEG): ~300 KB por foto.
-async function reduzirFoto(arquivo: File): Promise<Blob> {
-  const bmp = await createImageBitmap(arquivo);
-  const escala = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
-  const tela = document.createElement("canvas");
-  tela.width = Math.round(bmp.width * escala);
-  tela.height = Math.round(bmp.height * escala);
-  tela.getContext("2d")!.drawImage(bmp, 0, 0, tela.width, tela.height);
-  return new Promise((ok, falha) => tela.toBlob((b) => (b ? ok(b) : falha(new Error("Falha ao reduzir a foto"))), "image/jpeg", 0.82));
-}
 const CHAVE_LOCAL = "gg-painel-prototipo-v1";
 
 // Na prévia as fotos chegam embutidas; no site, pelo caminho normal.
@@ -39,6 +32,7 @@ const foto = (src: string) => {
 };
 
 const COR_STATUS: Record<StatusImovel, string> = {
+  "Aguardando avaliação": "bg-orange-100 text-orange-800",
   Rascunho: "bg-violet-100 text-violet-800",
   Disponível: "bg-emerald-100 text-emerald-800",
   Reservado: "bg-amber-100 text-amber-800",
@@ -242,6 +236,10 @@ function Ficha({ inicial, novo, baseSite, siteHash, servidor, aoSalvar, aoExclui
                   )}
                 </div>
                 <Campo id="f-obs" rotulo="Observações internas" largo><textarea id="f-obs" rows={4} className={inp} value={r.priv.observacoes} onChange={(e) => priv("observacoes", e.target.value)} placeholder="Condições de negociação, horários de visita, histórico..." /></Campo>
+                <div className="grid gap-1.5 sm:col-span-2">
+                  <p className="text-xs font-medium text-cinza">Localização no mapa (aproximada)</p>
+                  <MapaMarcar valor={r.priv.localizacao} centro={cidades.find((c) => c.nome === r.pub.cidade)?.centro ?? [-24.05, -46.55]} aoMudar={(p) => priv("localizacao", p)} />
+                </div>
               </div>
               <div className="mt-5 flex flex-wrap gap-2">
                 {r.priv.telefone && (<a href={whatsDe(r.priv.telefone)} target="_blank" rel="noopener" className="flex items-center gap-1.5 rounded-full bg-whats px-4 py-2 text-sm font-medium text-white"><IconeWhatsApp width={16} height={16} /> WhatsApp do proprietário</a>)}
@@ -320,6 +318,7 @@ function Ficha({ inicial, novo, baseSite, siteHash, servidor, aoSalvar, aoExclui
             <p className="basis-full text-xs text-cinza sm:basis-auto sm:flex-1">
               {noSite && !novo ? <a href={linkSite} target="_blank" rel="noopener" className="text-mar underline">Ver anúncio no site</a>
                 : r.priv.status === "Rascunho" ? "Rascunho: ainda não aparece no site."
+                : r.priv.status === "Aguardando avaliação" ? "Enviado pelo proprietário: confira tudo antes de publicar."
                 : `${r.priv.status}: fora do site.`}
             </p>
           )}
@@ -331,7 +330,7 @@ function Ficha({ inicial, novo, baseSite, siteHash, servidor, aoSalvar, aoExclui
             </>
           ) : (
             <>
-              <button type="button" onClick={() => salvar()} disabled={!!ocupado} className="flex-1 rounded-full border border-tinta/25 px-5 py-3 text-sm font-medium hover:border-tinta disabled:opacity-60 sm:flex-none">{r.priv.status === "Rascunho" ? "Salvar rascunho" : "Salvar"}</button>
+              <button type="button" onClick={() => salvar()} disabled={!!ocupado} className="flex-1 rounded-full border border-tinta/25 px-5 py-3 text-sm font-medium hover:border-tinta disabled:opacity-60 sm:flex-none">{r.priv.status === "Rascunho" ? "Salvar rascunho" : r.priv.status === "Aguardando avaliação" ? "Salvar (continua em avaliação)" : "Salvar"}</button>
               <button type="button" onClick={() => salvar("publicar")} disabled={!!ocupado} className="basis-full rounded-full bg-whats px-7 py-3 text-sm font-semibold text-white hover:brightness-110 disabled:opacity-60 sm:basis-auto">Publicar no site</button>
             </>
           )}
@@ -407,6 +406,7 @@ export function PainelApp({ imoveis = [], privados = {}, baseSite, siteHash, ser
     total: lista.length,
     noSite: lista.filter((r) => NO_SITE.includes(r.priv.status)).length,
     rascunhos: lista.filter((r) => r.priv.status === "Rascunho").length,
+    avaliar: lista.filter((r) => r.priv.status === "Aguardando avaliação").length,
     fechados: lista.filter((r) => r.priv.status === "Vendido" || r.priv.status === "Alugado").length,
     vencendo: lista.filter((r) => r.priv.exclusividade && diasAte(r.priv.exclusividadeAte) >= 0 && diasAte(r.priv.exclusividadeAte) <= 30).length,
   }), [lista]);
@@ -505,7 +505,8 @@ export function PainelApp({ imoveis = [], privados = {}, baseSite, siteHash, ser
           <img src={foto("/marca/logo-clara.png")} data-marca="logo-clara" alt="GG Imóveis Litoral" className="h-10 w-auto" />
           <span className="hidden border-l border-white/20 pl-4 text-sm font-medium sm:inline">Painel do corretor</span>
           <span className="hidden text-xs text-white/60 md:ml-auto md:inline">{usuario}</span>
-          {servidor && <a href="/painel/visitas/" className="ml-auto rounded-full bg-white/10 px-4 py-2 text-xs font-medium hover:bg-white/20 md:ml-0">Visitas e leads</a>}
+          {servidor && <Link href="/painel/visitas/" className="ml-auto rounded-full bg-white/10 px-4 py-2 text-xs font-medium hover:bg-white/20 md:ml-0">Visitas e leads</Link>}
+          {servidor && <Link href="/painel/avisos/" className="rounded-full bg-white/10 px-4 py-2 text-xs font-medium hover:bg-white/20">Avise-me</Link>}
           <a href={siteHash ? `${baseSite}#inicio` : `${baseSite}/`} target="_blank" rel="noopener" className="ml-auto rounded-full border border-white/25 px-4 py-2 text-xs font-medium hover:border-white md:ml-0">Ver site</a>
           <button type="button" onClick={sair} className="text-xs text-white/70 underline hover:text-white">Sair</button>
         </div>
@@ -520,6 +521,12 @@ export function PainelApp({ imoveis = [], privados = {}, baseSite, siteHash, ser
           <button type="button" onClick={novoImovel} className="rounded-full bg-latao px-6 py-3 text-sm font-semibold text-tinta hover:brightness-105">+ Cadastrar imóvel</button>
         </div>
 
+        {resumo.avaliar > 0 && (
+          <button type="button" onClick={() => setStatus("Aguardando avaliação")} className="mt-6 flex w-full items-center justify-between gap-3 rounded-lg border border-orange-300 bg-orange-50 px-4 py-3 text-left text-sm text-orange-900 hover:bg-orange-100">
+            <span><strong>{resumo.avaliar}</strong> {resumo.avaliar === 1 ? "imóvel enviado" : "imóveis enviados"} por proprietários no site, aguardando sua avaliação. Eles não aparecem no site até você publicar.</span>
+            <span className="shrink-0 font-semibold underline">Ver</span>
+          </button>
+        )}
         <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-5">
           <Tile rotulo="Imóveis cadastrados" valor={resumo.total} />
           <Tile rotulo="Publicados no site" valor={resumo.noSite} />

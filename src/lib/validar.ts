@@ -9,6 +9,14 @@ const numero = (v: unknown, max = 1e10) => (typeof v === "number" && isFinite(v)
 const lista = (v: unknown, max = 40, tam = 200) => (Array.isArray(v) ? v.filter((x) => typeof x === "string").slice(0, max).map((x) => x.slice(0, tam)) : []);
 const foto = (s: string) => /^\/(fotos|midia)\/[\w\-./]+$/.test(s);
 
+// Ponto do mapa marcado no painel (só litoral de SP, para evitar erro de clique).
+function coordenada(v: unknown) {
+  const c = v as { lat?: unknown; lng?: unknown } | undefined;
+  if (!c || typeof c.lat !== "number" || typeof c.lng !== "number") return undefined;
+  if (c.lat < -25.5 || c.lat > -23 || c.lng < -48.5 || c.lng > -45) return undefined;
+  return { lat: Math.round(c.lat * 1e5) / 1e5, lng: Math.round(c.lng * 1e5) / 1e5 };
+}
+
 export function validarRegistro(dados: unknown): Registro | string {
   const d = dados as { pub?: Partial<Imovel>; priv?: Partial<DadosPrivados> };
   const p = d?.pub, q = d?.priv;
@@ -38,6 +46,7 @@ export function validarRegistro(dados: unknown): Registro | string {
     chavesObs: texto(q.chavesObs, 200), comissao: texto(q.comissao, 60), exclusividade: !!q.exclusividade,
     exclusividadeAte: /^\d{4}-\d{2}-\d{2}$/.test(texto(q.exclusividadeAte)) ? texto(q.exclusividadeAte) : "",
     captadoEm: /^\d{4}-\d{2}-\d{2}$/.test(texto(q.captadoEm)) ? texto(q.captadoEm) : "", observacoes: texto(q.observacoes, 3000),
+    localizacao: coordenada(q.localizacao),
   };
   return { pub, priv };
 }

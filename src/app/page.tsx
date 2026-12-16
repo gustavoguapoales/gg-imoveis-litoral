@@ -90,14 +90,14 @@ export default async function Inicio() {
           <Revelar className="max-w-2xl">
             <p className="rotulo text-latao-escuro">Onde atuo</p>
             <h2 className="mt-3 font-display text-4xl md:text-5xl">Regiões que atendemos</h2>
-            <p className="mt-4 text-lg text-cinza">Escolha a cidade e veja os imóveis disponíveis em cada uma.</p>
+            <p className="mt-4 text-lg text-cinza">Escolha a cidade para conhecer a região e ver os imóveis disponíveis.</p>
           </Revelar>
           <Revelar atraso={150} className="mt-12">
             <Carrossel rotulo="Regiões atendidas" intervalo={4500} larguraItem="min(80%,320px)">
               {cidades.map((c) => {
                 const qtd = imoveis.filter((i) => i.cidade === c.nome).length;
                 return (
-                  <Link key={c.slug} href={`/imoveis/?cidade=${c.slug}`} className="group relative isolate flex aspect-[3/4] flex-col justify-end overflow-hidden rounded-sm p-6 text-white">
+                  <Link key={c.slug} href={`/${c.slug}/`} className="group relative isolate flex aspect-[3/4] flex-col justify-end overflow-hidden rounded-sm p-6 text-white">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={c.imagem} alt="" loading="lazy" className="absolute inset-0 -z-10 h-full w-full object-cover transition duration-700 group-hover:scale-[1.06]" />
                     <div className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(4,34,43,0)_35%,rgba(4,34,43,0.92)_100%)]" />

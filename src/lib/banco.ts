@@ -4,7 +4,8 @@
 
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import type { Imovel } from "@/data/imoveis";
-import { NO_SITE, type DadosPrivados, type StatusImovel } from "@/data/privado-demo";
+import { NAO_PUBLICADOS, NO_SITE, type DadosPrivados, type StatusImovel } from "@/data/privado-demo";
+import { avisarInteressados } from "@/lib/alertas";
 import { CHAVE_FOTO_RE, proximaRefDe, refDaCidade } from "@/lib/referencia";
 
 export type Registro = { pub: Imovel; priv: DadosPrivados };
@@ -64,21 +65,27 @@ export async function salvar(r: Registro): Promise<Registro> {
   const { status, ...privado } = r.priv;
   // A Ref começa com as letras da cidade. Se a cidade de um imóvel novo ou rascunho mudar, ele ganha a Ref da nova cidade.
   if (!refDaCidade(r.pub.ref, r.pub.cidade)) {
-    const atual = await DB.prepare("SELECT status FROM imoveis WHERE ref = ?").bind(r.pub.ref).first<{ status: string }>();
-    if (!atual || atual.status === "Rascunho") r = await trocarRef(r, await proximaRef(r.pub.cidade), !!atual);
+    const atual = await DB.prepare("SELECT status FROM imoveis WHERE ref = ?").bind(r.pub.ref).first<{ status: StatusImovel }>();
+    if (!atual || NAO_PUBLICADOS.includes(atual.status)) r = await trocarRef(r, await proximaRef(r.pub.cidade), !!atual);
   }
-  const existente = await DB.prepare("SELECT slug, status FROM imoveis WHERE ref = ?").bind(r.pub.ref).first<{ slug: string; status: string }>();
+  const existente = await DB.prepare("SELECT slug, status, publico, privado FROM imoveis WHERE ref = ?").bind(r.pub.ref)
+    .first<{ slug: string; status: StatusImovel; publico: string; privado: string }>();
   // O endereço (slug) acompanha o título enquanto o imóvel é Rascunho; depois de publicado fica fixo (preserva links e Google).
   // Se mudar, o endereço antigo continua funcionando (redireciona para o novo).
   let slug = existente?.slug ?? gerarSlug(r.pub);
-  if (existente && existente.status === "Rascunho") {
+  if (existente && NAO_PUBLICADOS.includes(existente.status)) {
     const novo = gerarSlug(r.pub);
     if (novo !== existente.slug) {
       await DB.prepare("INSERT OR REPLACE INTO redirecionamentos (de, ref) VALUES (?, ?)").bind(existente.slug, r.pub.ref).run();
       slug = novo;
     }
   }
-  const pub: Imovel = { ...r.pub, slug };
+  // Mapa: o site só recebe uma região deslocada do ponto real (sorteada uma vez; muda só se o ponto mudar).
+  const antes = existente ? { pub: JSON.parse(existente.publico) as Imovel, priv: JSON.parse(existente.privado) as DadosPrivados } : null;
+  const loc = privado.localizacao;
+  const mesmoPonto = !!loc && !!antes?.priv.localizacao && antes.priv.localizacao.lat === loc.lat && antes.priv.localizacao.lng === loc.lng;
+  const regiao = !loc ? undefined : mesmoPonto && antes?.pub.regiao ? antes.pub.regiao : regiaoAproximada(loc);
+  const pub: Imovel = { ...r.pub, slug, regiao };
   if (existente) {
     await DB.prepare("UPDATE imoveis SET slug = ?, status = ?, publico = ?, privado = ?, atualizado_em = datetime('now') WHERE ref = ?")
       .bind(slug, status, JSON.stringify(pub), JSON.stringify(privado), pub.ref).run();
@@ -90,7 +97,21 @@ export async function salvar(r: Registro): Promise<Registro> {
   const chaves = pub.imagens.filter((u) => u.startsWith("/midia/")).map((u) => u.slice(7));
   if (chaves.length) await DB.prepare(`UPDATE fotos SET ref = ? WHERE chave IN (${chaves.map(() => "?").join(",")})`).bind(pub.ref, ...chaves).run();
   await registrarProprietario(pub, r.priv);
+  // Entrou no site agora (não é edição de quem já estava publicado): avisa quem pediu "Avise-me de novos imóveis".
+  if (NO_SITE.includes(status) && !(existente && NO_SITE.includes(existente.status))) {
+    try { await avisarInteressados(pub); } catch (e) { console.error("Falha nos avisos de novos imóveis", e); }
+  }
   return { pub, priv: r.priv };
+}
+
+// Centro do círculo público: o ponto real deslocado de 300 m a 1 km em direção sorteada e arredondado (~100 m).
+// O círculo do site tem raio de 1,8 km (cerca de 10 km²), então cobre o imóvel sem revelar rua ou prédio.
+function regiaoAproximada(p: { lat: number; lng: number }) {
+  const distancia = 300 + Math.random() * 700; // metros
+  const angulo = Math.random() * 2 * Math.PI;
+  const lat = p.lat + (distancia * Math.cos(angulo)) / 111320;
+  const lng = p.lng + (distancia * Math.sin(angulo)) / (111320 * Math.cos((p.lat * Math.PI) / 180));
+  return { lat: Math.round(lat * 1000) / 1000, lng: Math.round(lng * 1000) / 1000 };
 }
 
 const brl = (n: number) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });

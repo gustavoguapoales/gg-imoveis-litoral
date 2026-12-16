@@ -4,6 +4,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { CardImovel, distanciaTexto, Especificacoes, rotuloFinalidade } from "@/components/CardImovel";
 import { FormContato } from "@/components/FormContato";
 import { Galeria } from "@/components/Galeria";
+import { MapaAbrir } from "@/components/MapaAbrir";
 import { BotaoInteresse } from "@/components/BotaoInteresse";
 import { IconeCheck, IconeOnda, IconePino } from "@/components/Icones";
 import { listarPublicos, obterPublico, slugAtual } from "@/lib/banco";
@@ -51,7 +52,7 @@ export default async function PaginaImovel({ params }: PageProps<"/imoveis/[slug
         <nav aria-label="Você está em" className="rotulo flex flex-wrap gap-2 py-5 text-cinza">
           <Link href="/" className="hover:text-tinta">Início</Link> /
           <Link href="/imoveis/" className="hover:text-tinta">Imóveis</Link> /
-          <Link href={`/imoveis/?cidade=${i.cidade.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/ /g, "-")}`} className="hover:text-tinta">{i.cidade}</Link> /
+          <Link href={`/${i.cidade.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/ /g, "-")}/`} className="hover:text-tinta">{i.cidade}</Link> /
           <span className="text-tinta">Ref {i.ref}</span>
         </nav>
         <Galeria imagens={i.imagens} titulo={i.titulo} ilustrativas={i.ilustrativas} />
@@ -70,6 +71,7 @@ export default async function PaginaImovel({ params }: PageProps<"/imoveis/[slug
             <div>
               <p className="text-xs text-cinza">{i.finalidade === "aluguel" ? "Aluguel mensal" : "Valor de venda"}</p>
               <p className="text-2xl font-semibold tabular-nums">{precoImovel(i)}</p>
+              {i.finalidade === "venda" && <Link href={`/simulador/?valor=${i.preco}&ref=${i.ref}`} className="text-xs text-mar underline">Simular financiamento</Link>}
             </div>
             <BotaoInteresse refImovel={i.ref} titulo={i.titulo} mensagem={msgInteresse} rotulo="Consultar" className="flex items-center gap-2 rounded-full bg-whats px-5 py-3 text-sm font-medium text-white" />
           </div>
@@ -110,6 +112,7 @@ export default async function PaginaImovel({ params }: PageProps<"/imoveis/[slug
                 Ver bairro no mapa
               </a>
             </div>
+            <MapaAbrir imovel={i} />
           </section>
 
           <section className="mt-12" id="interesse">
@@ -123,10 +126,13 @@ export default async function PaginaImovel({ params }: PageProps<"/imoveis/[slug
           <div className="rounded-sm border border-linha bg-papel p-7 shadow-[0_24px_50px_-30px_rgba(14,43,51,0.35)]">
             <p className="text-sm text-cinza">{i.finalidade === "aluguel" ? "Aluguel mensal" : "Valor de venda"}</p>
             <p className="mt-1 text-4xl font-semibold tabular-nums">{precoImovel(i)}</p>
+            {i.finalidade === "venda" && (
+              <Link href={`/simulador/?valor=${i.preco}&ref=${i.ref}`} className="mt-2 inline-block text-sm text-mar underline underline-offset-4">Simular financiamento</Link>
+            )}
             <dl className="mt-6 space-y-2 border-t border-linha pt-5 text-sm">
               {i.condominio && (<div className="flex justify-between"><dt className="text-cinza">Condomínio</dt><dd className="tabular-nums">{formatarPreco(i.condominio)}/mês</dd></div>)}
               {i.iptu && (<div className="flex justify-between"><dt className="text-cinza">IPTU</dt><dd className="tabular-nums">{formatarPreco(i.iptu)}/mês</dd></div>)}
-              {i.finalidade === "venda" && (<div className="flex justify-between"><dt className="text-cinza">Valor por m²</dt><dd className="tabular-nums">{formatarPreco(Math.round(i.preco / i.area))}</dd></div>)}
+              {i.finalidade === "venda" && i.area > 0 && (<div className="flex justify-between"><dt className="text-cinza">Valor por m²</dt><dd className="tabular-nums">{formatarPreco(Math.round(i.preco / i.area))}</dd></div>)}
               {i.finalidade === "aluguel" && (<div className="flex justify-between border-t border-linha pt-2 font-medium"><dt>Total mensal</dt><dd className="tabular-nums">{formatarPreco(i.preco + (i.condominio ?? 0) + (i.iptu ?? 0))}</dd></div>)}
             </dl>
             <BotaoInteresse refImovel={i.ref} titulo={i.titulo} mensagem={msgInteresse} rotulo="Consultar pelo WhatsApp" className="mt-7 flex w-full items-center justify-center gap-2 rounded-full bg-whats py-4 font-medium text-white transition hover:brightness-110" />
