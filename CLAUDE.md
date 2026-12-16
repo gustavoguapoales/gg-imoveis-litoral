@@ -111,7 +111,7 @@ WhatsApp (13) 99777-1730. Atende Santos, São Vicente, Praia Grande, Guarujá, B
 ## Lista de melhorias até o fim de 2026 (combinado em 15/12/2026; marcar [x] ao concluir)
 O Gustavo vai completando aos poucos. Lembrar dele no início das sessões do que falta.
 - [x] Google Search Console (verificado em 16/12/2026 por registro TXT na Cloudflare; Gustavo envia o sitemap.xml)
-- [x] Perfil da Empresa no Google / Maps (criado e verificado em 16/12/2026, categoria "Agente imobiliário", sem endereço visível, área de atendimento nas 7 cidades; site com `?origem=google-perfil`). FALTA: nome "GG Imóveis Litoral", logo, horário real, descrição, serviços, Instagram e o link de avaliação → botão "Avalie no Google" no site
+- [x] Perfil da Empresa no Google / Maps (criado e verificado em 16/12/2026, categoria "Agente imobiliário", sem endereço visível, área de atendimento nas 7 cidades; site com `?origem=google-perfil`). Nome e logo ok. Link de avaliação `GUSTAVO.avaliarGoogle` (botão "Avalie no Google" no rodapé e na seção Sobre). FALTA: horário real, capa, descrição, serviços, Instagram (precisa URL completa)
 - [x] Páginas por cidade (Santos, São Vicente, Praia Grande, Guarujá, Mongaguá, Itanhaém) (16/12/2026)
 - [ ] Seção "Sobre o Gustavo" (falta foto profissional + 3–4 dados: tempo de atuação, cidades que conhece etc.)
 - [ ] Depoimentos de clientes (2–3, com autorização)

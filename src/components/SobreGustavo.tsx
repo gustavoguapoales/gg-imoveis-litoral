@@ -70,6 +70,10 @@ export function SobreGustavo({ completo = false }: { completo?: boolean }) {
             className="inline-flex items-center justify-center gap-2 rounded-full border border-tinta/25 px-6 py-3.5 font-medium hover:border-tinta">
             <IconeInstagram /> @{GUSTAVO.instagram}
           </a>
+          <a href={GUSTAVO.avaliarGoogle} target="_blank" rel="noopener"
+            className="inline-flex items-center justify-center gap-2 rounded-full border border-tinta/25 px-6 py-3.5 font-medium hover:border-tinta">
+            <span aria-hidden="true" className="text-latao-escuro">★</span> Avalie no Google
+          </a>
           {!completo && (
             <Link href="/sobre/" className="inline-flex items-center justify-center gap-2 px-2 py-3.5 font-medium text-mar hover:text-latao-escuro">
               Saiba mais sobre mim <IconeSeta width={16} height={16} />

@@ -20,6 +20,9 @@ export function Rodape() {
           <a href={GUSTAVO.instagramUrl} target="_blank" rel="noopener" className="mt-4 inline-flex items-center gap-2 text-sm text-white hover:text-[#ffd24d]">
             <IconeInstagram /> @{GUSTAVO.instagram}
           </a>
+          <a href={GUSTAVO.avaliarGoogle} target="_blank" rel="noopener" className="mt-3 flex items-center gap-2 text-sm text-white hover:text-[#ffd24d]">
+            <span aria-hidden="true" className="text-[#ffd24d]">★</span> Avalie meu atendimento no Google
+          </a>
         </div>
 
         <div>

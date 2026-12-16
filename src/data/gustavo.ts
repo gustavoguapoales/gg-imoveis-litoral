@@ -9,6 +9,8 @@ export const GUSTAVO = {
   idiomas: ["Português", "Inglês", "Espanhol"],
   instagram: "guapo.negociosimobiliarios",
   instagramUrl: "https://www.instagram.com/guapo.negociosimobiliarios/",
+  // Link do Perfil da Empresa no Google para o cliente deixar uma avaliação.
+  avaliarGoogle: "https://g.page/r/CcLdjVPr71zbEBM/review",
   // Foto real do Gustavo (arquivo em /public/gustavo/). Enquanto for null, o site mostra um quadro sem foto de pessoa.
   foto: null as string | null,
 };
