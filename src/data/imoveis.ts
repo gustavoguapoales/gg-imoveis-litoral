@@ -2,7 +2,7 @@
 // Fotos geradas por IA, apenas ilustrativas. Substituir pelos imóveis e fotos reais antes da publicação.
 
 export type Cidade = "Santos" | "São Vicente" | "Praia Grande" | "Guarujá" | "Bertioga" | "Mongaguá" | "Itanhaém";
-export type Tipo = "Apartamento" | "Cobertura" | "Casa" | "Studio" | "Sala comercial";
+export type Tipo = "Apartamento" | "Cobertura" | "Casa" | "Studio" | "Sala comercial" | "Galpão";
 export type Finalidade = "venda" | "aluguel";
 
 export interface Imovel {
@@ -529,6 +529,8 @@ export const cidades: { nome: Cidade; slug: string; imagem: string; coordenadas:
   },
 ];
 
-export const tipos: Tipo[] = ["Apartamento", "Cobertura", "Casa", "Studio", "Sala comercial"];
+export const tipos: Tipo[] = ["Apartamento", "Cobertura", "Casa", "Studio", "Sala comercial", "Galpão"];
+// Imóveis comerciais: não mostram dormitórios/suítes.
+export const ehComercial = (t: string) => t === "Sala comercial" || t === "Galpão";
 
 export const getImovel = (slug: string) => imoveis.find((i) => i.slug === slug);

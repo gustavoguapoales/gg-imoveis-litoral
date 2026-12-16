@@ -49,8 +49,8 @@ const selo = im.finalidade === "aluguel" ? "PARA ALUGAR" : ambos ? "VENDA OU ALU
 const praia = im.distanciaPraia <= 50 ? "Frente mar" : `${im.distanciaPraia} m da praia`;
 const specs = [
   `${im.area} m²`,
-  im.tipo !== "Sala comercial" && im.dormitorios ? `${im.dormitorios} dorm.` : "",
-  im.tipo !== "Sala comercial" && im.suites ? `${im.suites} suíte${im.suites > 1 ? "s" : ""}` : "",
+  !["Sala comercial", "Galpão"].includes(im.tipo) && im.dormitorios ? `${im.dormitorios} dorm.` : "",
+  !["Sala comercial", "Galpão"].includes(im.tipo) && im.suites ? `${im.suites} suíte${im.suites > 1 ? "s" : ""}` : "",
   im.vagas ? `${im.vagas} vaga${im.vagas > 1 ? "s" : ""}` : "",
 ].filter(Boolean);
 const link = `${SITE.replace("https://", "")}/imoveis/${im.slug}`;

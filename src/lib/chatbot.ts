@@ -53,6 +53,7 @@ const NUMEROS: Record<string, number> = { um: 1, uma: 1, dois: 2, duas: 2, tres:
 const num = (t: string) => NUMEROS[t] ?? Number(t);
 
 const TIPOS: [string, string[]][] = [
+  ["Galpão", ["galpao", "galpoes", "barracao", "barracoes", "deposito", "armazem", "galpao industrial", "galpao comercial"]],
   ["Sala comercial", ["sala comercial", "salas comerciais", "sala", "loja", "comercial", "escritorio", "consultorio", "ponto comercial"]],
   ["Cobertura", ["cobertura", "coberturas", "duplex"]],
   ["Studio", ["studio", "studios", "kitnet", "kit", "loft", "flat", "quitinete"]],
@@ -172,7 +173,7 @@ function buscar(d: DadosChat, f: Filtros): Resposta {
   const refinos = [
     !f.finalidade ? "Para alugar" : "",
     !f.vista ? "Com vista para o mar" : "",
-    !f.dorm && f.tipo !== "Sala comercial" ? "Com 3 quartos" : "",
+    !f.dorm && f.tipo !== "Sala comercial" && f.tipo !== "Galpão" ? "Com 3 quartos" : "",
     !f.cidade ? "Em Santos" : "",
     "Nova busca",
   ].filter(Boolean).slice(0, 3);

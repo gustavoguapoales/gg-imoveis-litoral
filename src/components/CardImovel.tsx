@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { Imovel } from "@/data/imoveis";
+import { ehComercial, type Imovel } from "@/data/imoveis";
 import { formatarPreco, vendaELocacao } from "@/lib/site";
 import { miniatura } from "@/lib/foto";
 import { IconeArea, IconeBanho, IconeCama, IconeSeta, IconeSuite, IconeVaga } from "./Icones";
@@ -15,7 +15,7 @@ export const rotuloFinalidade = (i: Imovel) =>
   i.finalidade === "aluguel" ? `${i.tipo} para alugar` : vendaELocacao(i) ? `${i.tipo} à venda ou para alugar` : `${i.tipo} à venda`;
 
 export function Especificacoes({ imovel, compacto = false }: { imovel: Imovel; compacto?: boolean }) {
-  const comercial = imovel.tipo === "Sala comercial";
+  const comercial = ehComercial(imovel.tipo);
   // Só mostra o que tem valor: nada de "0 suítes" ou "0 vagas".
   const itens = [
     { Icone: IconeArea, valor: imovel.area ? `${imovel.area} m²` : 0, rotulo: "Área útil" },

@@ -58,7 +58,7 @@ export default function PaginaAvaliacao() {
               botao="Pedir avaliação"
               campos={[
                 { nome: "objetivo", rotulo: "Objetivo", tipo: "select", opcoes: ["Vender", "Alugar", "Só saber o valor"] },
-                { nome: "tipo", rotulo: "Tipo de imóvel", tipo: "select", opcoes: ["Apartamento", "Casa", "Cobertura", "Studio", "Sala comercial", "Terreno"] },
+                { nome: "tipo", rotulo: "Tipo de imóvel", tipo: "select", opcoes: ["Apartamento", "Casa", "Cobertura", "Studio", "Sala comercial", "Galpão", "Terreno"] },
                 { nome: "cidade", rotulo: "Cidade", tipo: "select", opcoes: ["Santos", "São Vicente", "Praia Grande", "Guarujá", "Bertioga", "Mongaguá", "Itanhaém", "Outra"] },
                 { nome: "bairro", rotulo: "Bairro", obrigatorio: true },
                 { nome: "area", rotulo: "Área útil (m²)", tipo: "number" },
