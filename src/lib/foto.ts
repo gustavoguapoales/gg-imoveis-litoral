@@ -1,6 +1,9 @@
 // Versão pequena (miniatura) de uma foto do R2, para cards e listas. Se não existir, o servidor entrega a original.
 export const miniatura = (src: string) => (src.startsWith("/midia/") ? `${src}?m=1` : src);
 
+// Enviado junto com cada foto: o servidor recusa fotos vindas de uma versão antiga do painel (sem marca d'água).
+export const MARCA_VERSAO = "gg-1";
+
 // Marca d'água da GG gravada DENTRO da foto (quem salvar ou tirar print leva a marca junto):
 // logo pequeno no canto inferior direito + "ggimoveislitoral.com" bem clarinho no meio.
 // Mesmo desenho do script usado nas fotos antigas (scripts/fotos/marca-dagua.py).

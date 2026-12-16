@@ -70,6 +70,7 @@ WhatsApp (13) 99777-1730. Atende Santos, São Vicente, Praia Grande, Guarujá, B
   as 124 fotos existentes ganharam chave nova `<uuid>-gg.jpg` (a CDN guardava as antigas; a chave da API não pode limpar cache).
   **Originais sem marca** guardados no R2 em `originais/<chave antiga>` (não são servidos: `CHAVE_FOTO_RE` só aceita `imoveis/`).
   As chaves antigas foram sobrescritas com a versão com marca (podem ser apagadas depois). Fotos das cidades (Wikimedia) NÃO levam marca: não são do Gustavo.
+- **Trava de versão:** painel e /anunciar mandam `marca=gg-1` (`MARCA_VERSAO`); `/api/painel/fotos` e `/api/anunciar` recusam (409, "recarregue a página") sem ela, para aba antiga não subir foto sem marca. (SAN0002 subiu sem marca por aba antiga em 16/12; corrigido com o script.)
 - **Colar foto no painel** (16/12/2026): Ctrl+V com a ficha aberta (listener `paste` no documento), botão "Colar foto" (`navigator.clipboard.read`) e arrastar arquivos para "+ Fotos". Passa por `reduzirFoto` (marca d'água).
 - **Miniaturas:** R2 `miniaturas/<chave>` (640 px), servidas em `/midia/<chave>?m=1` (cai na original se faltar). O painel envia junto.
 - **Fotos das cidades:** padronizadas 3:2 (≤1600 px) + versão `-800.jpg` para cards. Originais em backup só na sessão.

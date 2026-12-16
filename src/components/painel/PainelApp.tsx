@@ -12,7 +12,7 @@ import { LOCAIS_CHAVES, NO_SITE, STATUS, type DadosPrivados, type StatusImovel }
 import { atendeFinalidade, precoImovel } from "@/lib/site";
 import { IconeChevron, IconeFechar, IconeLupa, IconeWhatsApp } from "../Icones";
 import { proximaRefDe } from "@/lib/referencia";
-import { reduzirFoto } from "@/lib/foto";
+import { MARCA_VERSAO, reduzirFoto } from "@/lib/foto";
 import { MapaMarcar } from "./MapaMarcar";
 
 type Registro = { pub: Imovel; priv: DadosPrivados };
@@ -134,6 +134,7 @@ function Ficha({ inicial, novo, baseSite, siteHash, servidor, aoSalvar, aoExclui
         try {
           const dados = new FormData();
           dados.set("ref", r.pub.ref);
+          dados.set("marca", MARCA_VERSAO);
           dados.set("foto", new File([await reduzirFoto(f)], "foto.jpg", { type: "image/jpeg" }));
           dados.set("miniatura", new File([await reduzirFoto(f, 640, 0.78)], "mini.jpg", { type: "image/jpeg" }));
           const resp = await fetch("/api/painel/fotos/", { method: "POST", body: dados });

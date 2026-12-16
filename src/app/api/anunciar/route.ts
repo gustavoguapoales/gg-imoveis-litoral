@@ -1,6 +1,7 @@
 // Proprietário anuncia pelo site: o imóvel entra no PAINEL como "Aguardando avaliação" e NÃO aparece no site
 // até o Gustavo conferir e clicar em "Publicar no site". Dados pessoais ficam só na parte privada.
 import { getCloudflareContext } from "@opennextjs/cloudflare";
+import { MARCA_VERSAO } from "@/lib/foto";
 import { cidades, tipos, type Cidade, type Imovel } from "@/data/imoveis";
 import type { DadosPrivados } from "@/data/privado-demo";
 import { proximaRef, salvar } from "@/lib/banco";
@@ -34,6 +35,8 @@ export async function POST(req: Request) {
   if (f.get("autorizo") !== "sim") return Response.json({ erro: "Marque a caixa de autorização." }, { status: 400 });
 
   const fotos = f.getAll("fotos").filter((x): x is File => x instanceof File && x.size > 0).slice(0, MAX_FOTOS);
+  if (fotos.length && f.get("marca") !== MARCA_VERSAO)
+    return Response.json({ erro: "Esta página está desatualizada. Recarregue a página e envie de novo." }, { status: 409 });
   for (const foto of fotos) {
     if (!TIPOS_FOTO[foto.type]) return Response.json({ erro: "Envie fotos em JPG, PNG ou WEBP." }, { status: 400 });
     if (foto.size > MAX_FOTO) return Response.json({ erro: "Uma das fotos é grande demais." }, { status: 400 });

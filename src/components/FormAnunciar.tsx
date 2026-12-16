@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { cidades, tipos } from "@/data/imoveis";
-import { reduzirFoto } from "@/lib/foto";
+import { MARCA_VERSAO, reduzirFoto } from "@/lib/foto";
 import { linkWhatsApp } from "@/lib/site";
 import { visitaAtual } from "./Rastreador";
 import { IconeCheck, IconeWhatsApp } from "./Icones";
@@ -42,6 +42,7 @@ export function FormAnunciar() {
     setEstado("enviando");
     form.delete("fotos");
     try {
+      form.set("marca", MARCA_VERSAO);
       for (const f of fotos) form.append("fotos", new File([await reduzirFoto(f)], "foto.jpg", { type: "image/jpeg" }));
     } catch {
       // Se o aparelho não conseguir reduzir, envia a original (o servidor limita o tamanho).
