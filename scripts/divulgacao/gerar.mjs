@@ -16,7 +16,7 @@ const WHATS = "(13) 99777-1730";
 const RAIZ = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../..");
 
 const ref = process.argv[2];
-if (!/^(?:GG-\d{4,6}|(?:SAN|SAO|PRA|GUA|MON|ITA)\d{4,6})$/.test(ref ?? "")) throw new Error("Informe a referência, ex.: ITA0001");
+if (!/^(?:GG-\d{4,6}|(?:SAN|SAO|PRA|GUA|BER|MON|ITA)\d{4,6})$/.test(ref ?? "")) throw new Error("Informe a referência, ex.: ITA0001");
 const saida = path.resolve(process.argv[3] ?? path.join(RAIZ, "previa", "divulgacao", ref));
 mkdirSync(saida, { recursive: true });
 

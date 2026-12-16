@@ -83,6 +83,24 @@ export const PAGINAS_CIDADES: Record<Cidade, PaginaCidade> = {
     ],
     descricaoGoogle: "Imóveis no Guarujá para comprar e alugar: Pitangueiras, Enseada, Astúrias, Tombo, Pernambuco. Apartamentos e casas de veraneio e alto padrão.",
   },
+  Bertioga: {
+    fotos: [
+      { arquivo: "bertioga-pier", alt: "Barcos no píer de Bertioga" },
+      { arquivo: "bertioga-forte", alt: "Forte São João, em Bertioga" },
+    ],
+    chamada: "Praias extensas e calmas, mata atlântica preservada e condomínios fechados entre a serra e o mar.",
+    crescimento: [
+      "Bertioga combina natureza preservada com bairros planejados, como a Riviera de São Lourenço, e tem casas e apartamentos para quem quer morar ou passar a temporada.",
+      "É procurada por famílias que buscam segurança em condomínio, por quem vem da capital e do Alto Tietê pela Mogi-Bertioga e por quem quer investir em aluguel de temporada.",
+    ],
+    diferenciais: [
+      "Praias longas, de mar calmo e areia limpa",
+      "Condomínios fechados e bairros planejados",
+      "Forte São João, um dos mais antigos do país",
+      "Acesso pela Rio-Santos, pela Mogi-Bertioga e pela balsa do Guarujá",
+    ],
+    descricaoGoogle: "Casas e apartamentos em Bertioga para comprar e alugar: Riviera de São Lourenço, Centro, Indaiá e condomínios fechados. Atendimento direto com corretor CRECI.",
+  },
   "Mongaguá": {
     fotos: [
       { arquivo: "mongagua-vista-mar", alt: "Vista do mar em Mongaguá" },

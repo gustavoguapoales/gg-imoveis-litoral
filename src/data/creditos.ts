@@ -89,6 +89,22 @@ export const CREDITOS: { arquivo: string; legenda: string; autor: string; licenc
     "alterada": true
   },
   {
+    "arquivo": "bertioga-pier",
+    "legenda": "Píer de Bertioga",
+    "autor": "MTur Destinos",
+    "licenca": "Public domain",
+    "fonte": "https://commons.wikimedia.org/wiki/File:ROGERIO_CASSIMIRO_Pier_BERTIOGA_SP_(40998474662).jpg",
+    "alterada": true
+  },
+  {
+    "arquivo": "bertioga-forte",
+    "legenda": "Forte São João, Bertioga",
+    "autor": "Luiz coelho",
+    "licenca": "CC BY-SA 3.0",
+    "fonte": "https://commons.wikimedia.org/wiki/File:Bertioga,litoral_norte_paulista,Sao_Paulo,Brasil_10.jpg",
+    "alterada": true
+  },
+  {
     "arquivo": "mongagua-monumento",
     "legenda": "Orla de Mongaguá",
     "autor": "Governo do Estado de São Paulo",

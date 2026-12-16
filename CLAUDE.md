@@ -1,7 +1,7 @@
 # GG Imóveis Litoral: memória do projeto
 
 Site e painel do corretor **Gustavo** (gustavo.guapo70@gmail.com), CRECI-SP 323268,
-WhatsApp (13) 99777-1730. Atende Santos, São Vicente, Praia Grande, Guarujá, Mongaguá e Itanhaém.
+WhatsApp (13) 99777-1730. Atende Santos, São Vicente, Praia Grande, Guarujá, Bertioga, Mongaguá e Itanhaém.
 
 ## Como trabalhar com o Gustavo
 - **No início de toda sessão:** levar clientes e proprietários pendentes para as planilhas (ver "Planilhas" abaixo) e avisar quantos entraram.
@@ -22,7 +22,7 @@ WhatsApp (13) 99777-1730. Atende Santos, São Vicente, Praia Grande, Guarujá, M
   Imóvel novo nasce `Rascunho` até clicar em "Publicar no site". Endereço (slug) = título + cidade + Ref; muda junto com o título só enquanto é Rascunho;
   endereços antigos ficam na tabela `redirecionamentos` (redireciona 308).
   **Ref** = 3 letras da cidade + 4 dígitos, numeração por cidade (`src/lib/referencia.ts`): SAN Santos, SAO São Vicente,
-  PRA Praia Grande, GUA Guarujá, MON Mongaguá, ITA Itanhaém. Rascunho que muda de cidade ganha Ref nova ao salvar
+  PRA Praia Grande, GUA Guarujá, BER Bertioga, MON Mongaguá, ITA Itanhaém. Rascunho que muda de cidade ganha Ref nova ao salvar
   (o proprietário antigo fica "Ref mudou para..." na planilha). Refs antigas `GG-0000` ainda valem nas chaves de fotos do R2.
 - **Fotos** enviadas pelo painel: R2 `gg-imoveis-fotos`, servidas em `/midia/...`. Trava de 8 GB.
 - **Painel** `/painel`: login por senha (hash em segredo `PAINEL_SENHA_HASH`, sessão `SESSAO_CHAVE`; segredos do Worker),
@@ -38,11 +38,13 @@ WhatsApp (13) 99777-1730. Atende Santos, São Vicente, Praia Grande, Guarujá, M
 - **Visitas e leads** (`/painel/visitas`): tabela `visitas` (anônima, sem IP), gravada por `src/components/Rastreador.tsx` → `/api/visita`;
   origem em `src/lib/origem.ts` (links com `?origem=qr-...` ou `utm_*`); cidade vem do `cf` da Cloudflare; `clientes.sessao` liga lead à visita.
   Robôs e navegadores headless são ignorados (para testar com Playwright, use um userAgent normal).
+- **Bertioga** adicionada em 16/12/2026 (fotos `bertioga-pier`, `bertioga-forte` do Commons, créditos em `creditos.ts`).
 - **Páginas novas (16/12/2026):** cidades em `/santos/`, `/sao-vicente/`... (`src/app/[cidade]`, textos em `src/data/paginas-cidades.ts`),
   `/drone/` (sem preço/prazo inventado), `/simulador/` (Price e SAC; `?ref=` puxa o valor do imóvel), `/avise-me/`.
 - **Mapa** (Leaflet + OpenStreetMap, grátis): no painel o Gustavo toca no mapa (`priv.localizacao`, PRIVADO); ao salvar, o servidor
   sorteia uma vez um centro deslocado 300 m–1 km (`pub.regiao`, 3 casas decimais) e o site desenha círculo de raio 1,785 km (~10 km²).
-  Sem ponto marcado = imóvel não aparece no mapa.
+  Sem ponto marcado = imóvel não aparece no mapa. Página inicial (`#mapa`, link "Mapa" no menu no lugar de "Avaliação") mostra
+  todas as cidades com a quantidade de imóveis no site + os círculos; `/avaliacao/` continua existindo (rodapé).
 - **Anunciar pelo site** (`/api/anunciar`): cria imóvel com status `Aguardando avaliação` (não aparece no site; aviso por e-mail e faixa laranja no painel).
 - **Avise-me** (tabelas `alertas`, `alertas_avisos`): ao imóvel ENTRAR no site (de não publicado para Disponível/Reservado) `src/lib/alertas.ts`
   manda e-mail ao Gustavo com quem combina e links de WhatsApp prontos; aviso ao cliente é manual em `/painel/avisos`

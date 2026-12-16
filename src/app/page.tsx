@@ -3,6 +3,7 @@ import { BuscaRapida } from "@/components/BuscaRapida";
 import { Carrossel } from "@/components/Carrossel";
 import { Revelar } from "@/components/Revelar";
 import { CardImovel } from "@/components/CardImovel";
+import { MapaRegioes } from "@/components/MapaRegioes";
 import { IconeCheck, IconeChevron, IconeSeta, IconeWhatsApp } from "@/components/Icones";
 import { cidades } from "@/data/imoveis";
 import { listarPublicos } from "@/lib/banco";
@@ -44,7 +45,7 @@ export default async function Inicio() {
           <h1 className="m-0">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/marca/logo-clara.png" alt="GG Imóveis Litoral" className="h-28 w-auto animate-surgir drop-shadow-[0_8px_30px_rgba(0,0,0,0.45)] sm:h-36 md:h-44" />
-            <span className="sr-only">: corretor de imóveis em Santos, São Vicente, Praia Grande, Guarujá, Mongaguá e Itanhaém</span>
+            <span className="sr-only">: corretor de imóveis em Santos, São Vicente, Praia Grande, Guarujá, Bertioga, Mongaguá e Itanhaém</span>
           </h1>
           <p className="rotulo mt-5 animate-surgir text-white/70 [animation-delay:150ms]">{SITE.creci} · Corretor Gustavo</p>
           <p className="mt-6 max-w-2xl animate-surgir font-display text-2xl leading-snug text-white [animation-delay:300ms] md:text-4xl">
@@ -176,23 +177,40 @@ export default async function Inicio() {
               <Link href="/anunciar/" className="inline-flex items-center justify-center gap-2 rounded-full bg-latao px-7 py-4 font-semibold text-tinta transition hover:brightness-105">
                 Anunciar meu imóvel <IconeSeta />
               </Link>
-              <Link href="/avaliacao/" className="inline-flex items-center justify-center gap-2 rounded-full border border-white/30 px-7 py-4 font-medium text-white transition hover:border-white">
-                Avaliação gratuita
-              </Link>
             </div>
           </div>
         </div>
       </section>
 
+      {/* MAPA: imóveis disponíveis por região (só região aproximada, nunca o endereço) */}
+      <section id="mapa" className="container-site scroll-mt-20 pt-24 md:pt-28">
+        <Revelar className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+          <div className="max-w-2xl">
+            <p className="rotulo text-latao-escuro">Mapa</p>
+            <h2 className="mt-3 font-display text-4xl md:text-5xl">Imóveis disponíveis por região</h2>
+            <p className="mt-4 text-lg text-cinza">Veja onde estão os imóveis à venda e para alugar. Toque na cidade para ver os imóveis de lá.</p>
+          </div>
+          <Link href="/imoveis/" className="flex items-center gap-2 font-medium text-mar hover:text-latao-escuro">
+            Ver todos com filtros <IconeSeta />
+          </Link>
+        </Revelar>
+        <div className="mt-10">
+          <MapaRegioes
+            altura="h-[440px] md:h-[520px]"
+            imoveis={imoveis.map(({ slug, titulo, preco, finalidade, bairro, cidade, imagens, regiao }) => ({ slug, titulo, preco, finalidade, bairro, cidade, imagens: imagens.slice(0, 1), regiao }))}
+            cidades={cidades.map((c) => ({ nome: c.nome, slug: c.slug, centro: c.centro, qtd: imoveis.filter((i) => i.cidade === c.nome).length }))}
+          />
+        </div>
+      </section>
+
       {/* SERVIÇOS */}
-      <section className="container-site grid gap-6 pt-24 md:grid-cols-3 md:pt-28">
+      <section className="container-site grid gap-6 pt-20 md:grid-cols-2 md:pt-24">
         {[
           { href: "/anunciar/", foto: "sao-vicente-porchat", titulo: "Anuncie seu imóvel", texto: "Cadastre para vender ou alugar. Eu cuido das fotos, do anúncio e dos interessados." },
-          { href: "/avaliacao/", foto: "santos-predios", titulo: "Avaliação gratuita", texto: "Saiba quanto vale seu imóvel com base em negócios reais do bairro." },
           { href: "/drone/", foto: "guaruja-aerea", titulo: "Fotos com drone", texto: "Imagens aéreas e vídeos que valorizam a vista e a localização." },
         ].map((s) => (
           <Link key={s.href} href={s.href} className="group flex flex-col">
-            <span className="block aspect-[4/3] overflow-hidden bg-nevoa">
+            <span className="block aspect-[16/9] overflow-hidden bg-nevoa">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={`/cidades/${s.foto}.jpg`} alt="" loading="lazy" className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]" />
             </span>

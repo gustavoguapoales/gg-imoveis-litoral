@@ -68,3 +68,11 @@ html, body { overflow-x: clip; }
 .mapa-balao .mapa-preco { font-size: 0.95rem; font-weight: 600; color: var(--color-tinta); margin-top: 2px; }
 .mapa-balao .mapa-ver { color: var(--color-mar); font-weight: 500; }
 .leaflet-container { font-family: inherit; z-index: 0; }
+.leaflet-tooltip.mapa-cidade-tip { padding: 0; background: none; border: 0; box-shadow: none; border-radius: 999px; }
+.leaflet-tooltip.mapa-cidade-tip::before { display: none; }
+.mapa-cidade { display: flex; flex-direction: column; align-items: center; white-space: nowrap; padding: 4px 10px; border-radius: 999px; background: var(--color-tinta); color: #fff !important; text-decoration: none; line-height: 1.15; box-shadow: 0 6px 18px -6px rgba(0,0,0,.45); border: 2px solid #ffd24d; }
+.mapa-cidade strong { font-size: 0.78rem; }
+.mapa-cidade span { font-size: 0.68rem; color: #ffd24d; font-weight: 600; }
+.mapa-cidade:hover { background: var(--color-mar); }
+.mapa-cidade-vazia { padding: 2px 8px; background: rgba(255,255,255,.92); color: var(--color-tinta) !important; border: 1px solid var(--color-linha); box-shadow: none; }
+.mapa-cidade-vazia strong { font-size: 0.7rem; font-weight: 500; }

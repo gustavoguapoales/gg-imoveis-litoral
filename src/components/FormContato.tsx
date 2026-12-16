@@ -70,6 +70,7 @@ export function FormContato({ imovelRef }: { imovelRef?: string }) {
           <option>São Vicente</option>
           <option>Praia Grande</option>
           <option>Guarujá</option>
+          <option>Bertioga</option>
           <option>Mongaguá</option>
           <option>Itanhaém</option>
         </select>

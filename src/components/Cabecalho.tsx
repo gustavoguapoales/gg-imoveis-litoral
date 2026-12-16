@@ -10,7 +10,7 @@ import { linkWhatsApp } from "@/lib/site";
 const LINKS = [
   { href: "/imoveis/", rotulo: "Imóveis" },
   { href: "/anunciar/", rotulo: "Anunciar imóvel" },
-  { href: "/avaliacao/", rotulo: "Avaliação" },
+  { href: "/#mapa", rotulo: "Mapa" },
   { href: "/drone/", rotulo: "Fotos com drone" },
   { href: "/#regioes", rotulo: "Regiões" },
   { href: "/contato/", rotulo: "Contato" },

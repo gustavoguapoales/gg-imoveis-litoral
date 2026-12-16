@@ -32,7 +32,7 @@ const jsonLd = {
   name: SITE.nome,
   url: SITE.url,
   telephone: `+${SITE.whatsapp}`,
-  areaServed: ["Santos", "São Vicente", "Praia Grande", "Guarujá", "Mongaguá", "Itanhaém"].map((c) => ({ "@type": "City", name: c })),
+  areaServed: ["Santos", "São Vicente", "Praia Grande", "Guarujá", "Bertioga", "Mongaguá", "Itanhaém"].map((c) => ({ "@type": "City", name: c })),
   address: { "@type": "PostalAddress", addressRegion: "SP", addressCountry: "BR" },
 };
 

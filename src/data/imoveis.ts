@@ -1,7 +1,7 @@
 // IMÓVEIS DE DEMONSTRAÇÃO — dados fictícios para o protótipo.
 // Fotos geradas por IA, apenas ilustrativas. Substituir pelos imóveis e fotos reais antes da publicação.
 
-export type Cidade = "Santos" | "São Vicente" | "Praia Grande" | "Guarujá" | "Mongaguá" | "Itanhaém";
+export type Cidade = "Santos" | "São Vicente" | "Praia Grande" | "Guarujá" | "Bertioga" | "Mongaguá" | "Itanhaém";
 export type Tipo = "Apartamento" | "Cobertura" | "Casa" | "Studio" | "Sala comercial";
 export type Finalidade = "venda" | "aluguel";
 
@@ -495,6 +495,15 @@ export const cidades: { nome: Cidade; slug: string; imagem: string; coordenadas:
     centro: [-23.9888, -46.2580],
     texto: "Praias famosas, condomínios de alto padrão e o melhor do litoral para veraneio.",
     bairros: ["Pitangueiras", "Enseada", "Astúrias", "Tombo", "Jardim Acapulco", "Pernambuco"],
+  },
+  {
+    nome: "Bertioga",
+    slug: "bertioga",
+    imagem: "/cidades/bertioga-pier.jpg",
+    coordenadas: "23°51′S · 46°08′O",
+    centro: [-23.8545, -46.1386],
+    texto: "Praias extensas e calmas, mata atlântica preservada e condomínios fechados entre a serra e o mar.",
+    bairros: ["Riviera de São Lourenço", "Centro", "Indaiá", "Maitinga", "Vista Linda", "Boracéia"],
   },
   {
     nome: "Mongaguá",

@@ -7,11 +7,12 @@ export const PREFIXO_CIDADE: Record<Cidade, string> = {
   "São Vicente": "SAO",
   "Praia Grande": "PRA",
   "Guarujá": "GUA",
+  "Bertioga": "BER",
   "Mongaguá": "MON",
   "Itanhaém": "ITA",
 };
 
-export const REF_PADRAO = "(?:GG-\\d{4,6}|(?:SAN|SAO|PRA|GUA|MON|ITA)\\d{4,6})";
+export const REF_PADRAO = "(?:GG-\\d{4,6}|(?:SAN|SAO|PRA|GUA|BER|MON|ITA)\\d{4,6})";
 export const REF_RE = new RegExp(`^${REF_PADRAO}$`);
 // Chave de foto no R2: imoveis/<REF>/<id>.<ext>
 export const CHAVE_FOTO_RE = new RegExp(`^imoveis\\/${REF_PADRAO}\\/[\\w-]+\\.(jpg|png|webp)$`);

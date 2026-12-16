@@ -137,7 +137,7 @@ export function montarDadosChat(imoveis: Imovel[]): DadosChat {
       {
         id: "cidades",
         chaves: ["quais cidades", "regioes", "regiao", "atendem", "atuam", "onde voces", "melhor bairro", "melhor cidade"],
-        texto: `A GG Imóveis Litoral atende ${nomesCidades}. Santos tem a maior infraestrutura, Praia Grande tem prédios novos com lazer completo, o Guarujá é o destino de alto padrão, e Mongaguá e Itanhaém têm casas amplas e preços acessíveis. Qual combina mais com você?`,
+        texto: `A GG Imóveis Litoral atende ${nomesCidades}. Santos tem a maior infraestrutura, Praia Grande tem prédios novos com lazer completo, o Guarujá é o destino de alto padrão, Bertioga tem praias extensas e condomínios fechados, e Mongaguá e Itanhaém têm casas amplas e preços acessíveis. Qual combina mais com você?`,
         links: [{ rotulo: "Ver as regiões", href: "/#regioes" }],
         sugestoes: cidades.map((c) => `Imóveis em ${c.nome}`),
       },

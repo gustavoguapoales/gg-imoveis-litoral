@@ -4,7 +4,7 @@ export const SITE = {
   // true: o Google pode mostrar o site (liberado quando entraram os imóveis reais).
   indexar: true,
   descricao:
-    "Corretor de imóveis no litoral paulista: Santos, São Vicente, Praia Grande, Guarujá, Mongaguá e Itanhaém. Compra, venda e aluguel, com atendimento direto pelo WhatsApp.",
+    "Corretor de imóveis no litoral paulista: Santos, São Vicente, Praia Grande, Guarujá, Bertioga, Mongaguá e Itanhaém. Compra, venda e aluguel, com atendimento direto pelo WhatsApp.",
   whatsapp: "5513997771730",
   whatsappExibicao: "(13) 99777-1730",
   email: "contato@ggimoveislitoral.com", // configurar o Roteamento de e-mail na Cloudflare
