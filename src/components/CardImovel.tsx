@@ -18,7 +18,7 @@ export function Especificacoes({ imovel, compacto = false }: { imovel: Imovel; c
   const comercial = ehComercial(imovel.tipo);
   // Só mostra o que tem valor: nada de "0 suítes" ou "0 vagas".
   const itens = [
-    { Icone: IconeArea, valor: imovel.area ? `${imovel.area} m²` : 0, rotulo: "Área útil" },
+    { Icone: IconeArea, valor: imovel.area ? `${imovel.area} m²` : 0, rotulo: imovel.tipo === "Terreno" ? "Área do terreno" : "Área útil" },
     ...(comercial
       ? []
       : [

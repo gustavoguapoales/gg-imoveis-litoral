@@ -61,7 +61,7 @@ WhatsApp (13) 99777-1730. Atende Santos, São Vicente, Praia Grande, Guarujá, B
 - **Venda e locação no mesmo imóvel** (16/12/2026): finalidade `venda` + `pub.precoAluguel` (aluguel mensal; vazio = só venda).
   Helpers em `src/lib/site.ts` (`vendaELocacao`, `atendeFinalidade`, `precoPara`): aparece nos filtros de venda E de aluguel, card "Venda e aluguel",
   página com os dois preços e "Total mensal do aluguel"; Avise-me de aluguel também casa; planilha mostra "Venda e locação".
-- **Tipo "Galpão"** (16/12/2026): em `tipos`; `ehComercial()` (Sala comercial + Galpão) esconde dormitórios/suítes.
+- **Tipos "Galpão" e "Terreno"** (16/12/2026): em `tipos`; `ehComercial()` (Sala comercial, Galpão, Terreno) esconde dormitórios/suítes; Terreno mostra "Área do terreno".
 - **Campos novos no anúncio:** `iptu`, `andar`, `aceitaFinanciamento` (sim/nao). Vazio = não aparece. Nunca preencher sem o Gustavo informar.
   "Frente mar" nunca é deduzido; distância 0 = não informada. Lazer em casa de rua aparece como "Área de lazer do imóvel".
 - **Miniaturas:** R2 `miniaturas/<chave>` (640 px), servidas em `/midia/<chave>?m=1` (cai na original se faltar). O painel envia junto.
