@@ -41,8 +41,11 @@ export default async function Inicio() {
         <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_center,rgba(4,34,43,0.35)_0%,rgba(4,34,43,0.75)_75%)]" />
         <div className="absolute inset-x-0 bottom-0 -z-10 h-1/2 bg-[linear-gradient(180deg,transparent,rgba(4,34,43,0.9))]" />
         <div className="container-site flex flex-col items-center pb-24 pt-32 text-center">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/marca/logo-clara.png" alt="GG Imóveis Litoral" className="h-28 w-auto animate-surgir drop-shadow-[0_8px_30px_rgba(0,0,0,0.45)] sm:h-36 md:h-44" />
+          <h1 className="m-0">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/marca/logo-clara.png" alt="GG Imóveis Litoral" className="h-28 w-auto animate-surgir drop-shadow-[0_8px_30px_rgba(0,0,0,0.45)] sm:h-36 md:h-44" />
+            <span className="sr-only">: corretor de imóveis em Santos, São Vicente, Praia Grande, Guarujá, Mongaguá e Itanhaém</span>
+          </h1>
           <p className="rotulo mt-5 animate-surgir text-white/70 [animation-delay:150ms]">{SITE.creci} · Corretor Gustavo</p>
           <p className="mt-6 max-w-2xl animate-surgir font-display text-2xl leading-snug text-white [animation-delay:300ms] md:text-4xl">
             Seu imóvel no litoral paulista, com quem conhece <em className="text-[#ffd24d]">cada quadra</em>.

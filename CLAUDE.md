@@ -21,6 +21,9 @@ WhatsApp (13) 99777-1730. Atende Santos, São Vicente, Praia Grande, Guarujá, M
   Status que aparecem no site: `Disponível` e `Reservado` (`src/data/privado-demo.ts` → `NO_SITE`).
   Imóvel novo nasce `Rascunho` até clicar em "Publicar no site". Endereço (slug) = título + cidade + Ref; muda junto com o título só enquanto é Rascunho;
   endereços antigos ficam na tabela `redirecionamentos` (redireciona 308).
+  **Ref** = 3 letras da cidade + 4 dígitos, numeração por cidade (`src/lib/referencia.ts`): SAN Santos, SAO São Vicente,
+  PRA Praia Grande, GUA Guarujá, MON Mongaguá, ITA Itanhaém. Rascunho que muda de cidade ganha Ref nova ao salvar
+  (o proprietário antigo fica "Ref mudou para..." na planilha). Refs antigas `GG-0000` ainda valem nas chaves de fotos do R2.
 - **Fotos** enviadas pelo painel: R2 `gg-imoveis-fotos`, servidas em `/midia/...`. Trava de 8 GB.
 - **Painel** `/painel`: login por senha (hash em segredo `PAINEL_SENHA_HASH`, sessão `SESSAO_CHAVE`; segredos do Worker),
   bloqueio após 5 erros, aviso por e-mail a cada login (binding `EMAIL`, remetente painel@ggimoveislitoral.com).
@@ -46,7 +49,7 @@ WhatsApp (13) 99777-1730. Atende Santos, São Vicente, Praia Grande, Guarujá, M
 
 ## Tarefas comuns
 - **Ver imóveis:** `npx wrangler d1 execute gg-imoveis --remote --json --command "SELECT ref,status FROM imoveis"`.
-- **Divulgação de um imóvel** (post, story, reel, legenda): `NODE_USE_ENV_PROXY=1 node scripts/divulgacao/gerar.mjs GG-0157`
+- **Divulgação de um imóvel** (post, story, reel, legenda): `NODE_USE_ENV_PROXY=1 node scripts/divulgacao/gerar.mjs ITA0001`
   (saída em `previa/divulgacao/`, fora do git).
 - **Testar local:** `npx opennextjs-cloudflare build && npx wrangler dev` (com `.dev.vars` de teste; não versionado).
 - Mudanças no banco: nova migração em `migrations/` + `npx wrangler d1 migrations apply gg-imoveis --remote`.
@@ -60,9 +63,9 @@ WhatsApp (13) 99777-1730. Atende Santos, São Vicente, Praia Grande, Guarujá, M
 ## Álbuns de fotos guardados (para reaproveitar em outras captações)
 - Ficam no R2 `gg-imoveis-fotos` em `albuns/<nome>/NN.jpg` (não aparecem no site; baixar com
   `npx wrangler r2 object get gg-imoveis-fotos/albuns/<nome>/01.jpg --file x.jpg --remote`).
-- `mongagua-ap-unidade` (16 fotos do apto 2 dorm. de Mongaguá, já na ordem do anúncio GG-0203) e
+- `mongagua-ap-unidade` (16 fotos do apto 2 dorm. de Mongaguá, já na ordem do anúncio MON0001) e
   `mongagua-ap-condominio` (8 fotos: fachada, hall, salão de festas, garagens, varanda, lavanderia, cozinha).
-  `mongagua-ap47-unidade` (16 fotos do AP 47, vista mar, usado no GG-0204), `mongagua-ap45-unidade` (16 fotos do AP 45, GG-0205). Condomínio usado em GG-0203, 0204 e 0205.
+  `mongagua-ap47-unidade` (16 fotos do AP 47, vista mar, MON0002), `mongagua-ap45-unidade` (16 fotos do AP 45, MON0003). Condomínio usado em MON0001, 0002 e 0003.
 - Para usar em outro imóvel: enviar CÓPIAS com chave nova `imoveis/<REF>/<uuid>.jpg` + linha na tabela `fotos`
   (nunca reaproveitar a mesma URL /midia de outro imóvel: excluir a foto no painel apaga o arquivo do R2).
 
@@ -75,7 +78,7 @@ WhatsApp (13) 99777-1730. Atende Santos, São Vicente, Praia Grande, Guarujá, M
   `imoveis/GG-9999/<nome>.jpg` (servido em /midia/...), usar media_import_url e apagar depois. Resultados baixam de d8j0ntlcm91z4.cloudfront.net.
 
 ## Situação (atualizar ao final de cada sessão)
-- Site e painel reais no ar. Os 15 exemplos fictícios foram **excluídos** em 17/11/2026. Imóveis: GG-0201 e GG-0202 (casas, Itanhaém), GG-0203/0204/0205 (aptos, Mongaguá).
+- Site e painel reais no ar. Os 15 exemplos fictícios foram **excluídos** em 17/11/2026. Imóveis (16/12/2026, refs novas): ITA0001 e ITA0002 (casas Direita/Esquerda, Itanhaém), ITA0003 (rascunho, cópia), MON0001/0002/0003 (aptos AP 44/47/45, Mongaguá; eram GG-0202, 0207, 0206, 0203, 0204, 0205).
 - Anúncio com fotos de IA: marcar "Algumas fotos são ilustrativas" no painel (`pub.ilustrativas`) → aviso na galeria e na descrição.
 - Captações do pai do Gustavo (construtor), casas TÉRREAS com piscina e área gourmet com churrasqueira:
   projeto de **2 casas, R$ 450 mil cada** (fase final de obra; fotos reais + IA em `previa/divulgacao/2-casas-450mil/`) e
@@ -94,7 +97,7 @@ O Gustavo vai completando aos poucos. Lembrar dele no início das sessões do qu
 - [ ] Simulador de financiamento
 - [ ] Mapa na busca (localização aproximada, sem endereço)
 - [ ] "Avise-me de novos imóveis" (cliente deixa WhatsApp + o que procura)
-- [ ] Títulos diferentes para os 3 aptos de Mongaguá (GG-0203/0204/0205)
+- [ ] Títulos diferentes para os 3 aptos de Mongaguá (MON0001/0002/0003)
 - [ ] Trocar a senha do painel
 - [ ] Planilhas automáticas (precisa configuração no Google junto com o Gustavo)
 - [ ] (opcional) "Anunciar imóvel" criar rascunho "Aguardando avaliação" no painel, com fotos
