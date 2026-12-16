@@ -58,6 +58,9 @@ WhatsApp (13) 99777-1730. Atende Santos, São Vicente, Praia Grande, Guarujá, B
   `DEPOIMENTOS: []` = seção escondida; só depoimento real e autorizado). Seção na home (#sobre) e página `/sobre/`.
 - **Fotos ilustrativas:** `pub.fotosIlustrativas` (lista de URLs, botão "IA" em cada foto no painel). Selo "Imagem ilustrativa" em cima da foto;
   ao salvar, a capa vira sempre a 1ª foto real (`validar.ts`). Itanhaém: reais = fotos 4:3 do celular + drone; o resto marcado como ilustrativa.
+- **Venda e locação no mesmo imóvel** (16/12/2026): finalidade `venda` + `pub.precoAluguel` (aluguel mensal; vazio = só venda).
+  Helpers em `src/lib/site.ts` (`vendaELocacao`, `atendeFinalidade`, `precoPara`): aparece nos filtros de venda E de aluguel, card "Venda e aluguel",
+  página com os dois preços e "Total mensal do aluguel"; Avise-me de aluguel também casa; planilha mostra "Venda e locação".
 - **Campos novos no anúncio:** `iptu`, `andar`, `aceitaFinanciamento` (sim/nao). Vazio = não aparece. Nunca preencher sem o Gustavo informar.
   "Frente mar" nunca é deduzido; distância 0 = não informada. Lazer em casa de rua aparece como "Área de lazer do imóvel".
 - **Miniaturas:** R2 `miniaturas/<chave>` (640 px), servidas em `/midia/<chave>?m=1` (cai na original se faltar). O painel envia junto.

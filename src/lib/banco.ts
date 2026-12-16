@@ -123,8 +123,8 @@ async function registrarProprietario(pub: Imovel, priv: DadosPrivados, situacao?
   const dados = {
     ref: pub.ref, proprietario: priv.proprietario, telefone: priv.telefone, email: priv.email,
     endereco: priv.endereco, complemento: priv.complemento, cep: priv.cep, bairro: pub.bairro, cidade: pub.cidade,
-    imovel: pub.titulo, finalidade: pub.finalidade === "aluguel" ? "Aluguel" : "Venda",
-    valor: pub.finalidade === "aluguel" ? `${brl(pub.preco)}/mês` : brl(pub.preco),
+    imovel: pub.titulo, finalidade: pub.finalidade === "aluguel" ? "Aluguel" : pub.precoAluguel ? "Venda e locação" : "Venda",
+    valor: pub.finalidade === "aluguel" ? `${brl(pub.preco)}/mês` : pub.precoAluguel ? `${brl(pub.preco)} ou ${brl(pub.precoAluguel)}/mês` : brl(pub.preco),
     situacao: situacao ?? (NO_SITE.includes(priv.status) ? `No site (${priv.status})` : priv.status),
     comissao: priv.comissao, exclusividade: priv.exclusividade ? dataBR(priv.exclusividadeAte) || "Sim" : "Não",
     captado: dataBR(priv.captadoEm), chaves: [priv.chaves, priv.chavesObs].filter(Boolean).join(" — "), observacoes: priv.observacoes,

@@ -43,8 +43,9 @@ const logo = dataUri(path.join(RAIZ, "public/marca/logo-clara.png"), "image/png"
 
 // 3) Textos
 const brl = (n) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
-const preco = im.finalidade === "aluguel" ? `${brl(im.preco)}/mês` : brl(im.preco);
-const selo = im.finalidade === "aluguel" ? "PARA ALUGAR" : "À VENDA";
+const ambos = im.finalidade === "venda" && im.precoAluguel > 0;
+const preco = im.finalidade === "aluguel" ? `${brl(im.preco)}/mês` : ambos ? `${brl(im.preco)} ou ${brl(im.precoAluguel)}/mês` : brl(im.preco);
+const selo = im.finalidade === "aluguel" ? "PARA ALUGAR" : ambos ? "VENDA OU ALUGUEL" : "À VENDA";
 const praia = im.distanciaPraia <= 50 ? "Frente mar" : `${im.distanciaPraia} m da praia`;
 const specs = [
   `${im.area} m²`,
@@ -159,7 +160,7 @@ const legenda = [
   `📲 Agende sua visita pelo WhatsApp ${WHATS}`,
   `🔗 Detalhes e mais fotos: ${link}`,
   "",
-  [tag(im.cidade), tag(`imoveis${im.cidade}`), tag(im.bairro), "#litoralpaulista", "#imoveisnolitoral", "#corretordeimoveis", "#ggimoveislitoral", im.finalidade === "aluguel" ? "#aluguel" : "#imovelavenda"].join(" "),
+  [tag(im.cidade), tag(`imoveis${im.cidade}`), tag(im.bairro), "#litoralpaulista", "#imoveisnolitoral", "#corretordeimoveis", "#ggimoveislitoral", im.finalidade === "aluguel" ? "#aluguel" : ambos ? "#imovelavenda #aluguel" : "#imovelavenda"].join(" "),
 ].join("\n");
 writeFileSync(path.join(saida, "legenda.txt"), legenda);
 console.log(`Material de ${ref} gerado em ${saida}`);

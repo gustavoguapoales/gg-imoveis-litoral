@@ -10,7 +10,7 @@ import { miniatura } from "@/lib/foto";
 // Raio do círculo: π·r² ≈ 10 km² → r ≈ 1,78 km. O centro já vem deslocado do ponto real (calculado no servidor).
 export const RAIO_REGIAO = 1785;
 
-type Ponto = Pick<Imovel, "slug" | "titulo" | "preco" | "finalidade" | "bairro" | "cidade" | "imagens" | "regiao">;
+type Ponto = Pick<Imovel, "slug" | "titulo" | "preco" | "precoAluguel" | "finalidade" | "bairro" | "cidade" | "imagens" | "regiao">;
 
 // Mapa gratuito (OpenStreetMap + Leaflet) com um círculo de região aproximada por imóvel. Nunca mostra pino nem endereço.
 // Etiqueta por cidade (opcional, usada na página inicial): nome + quantidade de imóveis no site.

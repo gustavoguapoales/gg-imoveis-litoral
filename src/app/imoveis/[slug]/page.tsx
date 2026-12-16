@@ -9,7 +9,7 @@ import { MapaAbrir } from "@/components/MapaAbrir";
 import { BotaoInteresse } from "@/components/BotaoInteresse";
 import { IconeCheck, IconeOnda, IconePino } from "@/components/Icones";
 import { listarPublicos, obterPublico, slugAtual } from "@/lib/banco";
-import { formatarPreco, precoImovel, SITE } from "@/lib/site";
+import { formatarPreco, precoImovel, SITE, vendaELocacao } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
@@ -48,7 +48,10 @@ export default async function PaginaImovel({ params }: PageProps<"/imoveis/[slug
     "@type": "RealEstateListing",
     name: i.titulo,
     url: `${SITE.url}/imoveis/${i.slug}/`,
-    offers: { "@type": "Offer", price: i.preco, priceCurrency: "BRL", businessFunction: i.finalidade === "aluguel" ? "LeaseOut" : "Sell" },
+    offers: [
+      { "@type": "Offer", price: i.preco, priceCurrency: "BRL", businessFunction: i.finalidade === "aluguel" ? "LeaseOut" : "Sell" },
+      ...(vendaELocacao(i) ? [{ "@type": "Offer", price: i.precoAluguel, priceCurrency: "BRL", businessFunction: "LeaseOut" }] : []),
+    ],
     address: { "@type": "PostalAddress", addressLocality: i.cidade, addressRegion: "SP", addressCountry: "BR" },
   };
 
@@ -77,7 +80,8 @@ export default async function PaginaImovel({ params }: PageProps<"/imoveis/[slug
           <div className="mt-6 flex items-center justify-between gap-4 border-y border-linha py-5 lg:hidden">
             <div>
               <p className="text-xs text-cinza">{i.finalidade === "aluguel" ? "Aluguel mensal" : "Valor de venda"}</p>
-              <p className="text-2xl font-semibold tabular-nums">{precoImovel(i)}</p>
+              <p className="text-2xl font-semibold tabular-nums">{precoImovel({ ...i, precoAluguel: undefined })}</p>
+              {vendaELocacao(i) && <p className="text-sm tabular-nums text-cinza">ou aluguel {formatarPreco(i.precoAluguel!)}/mês</p>}
               {i.finalidade === "venda" && <Link href={`/simulador/?valor=${i.preco}&ref=${i.ref}`} className="text-xs text-mar underline">Simular financiamento</Link>}
             </div>
             <BotaoInteresse refImovel={i.ref} titulo={i.titulo} mensagem={msgInteresse} rotulo="Consultar" className="flex items-center gap-2 rounded-full bg-whats px-5 py-3 text-sm font-medium text-white" />
@@ -132,9 +136,15 @@ export default async function PaginaImovel({ params }: PageProps<"/imoveis/[slug
         <aside className="lg:sticky lg:top-28 lg:self-start">
           <div className="rounded-sm border border-linha bg-papel p-7 shadow-[0_24px_50px_-30px_rgba(14,43,51,0.35)]">
             <p className="text-sm text-cinza">{i.finalidade === "aluguel" ? "Aluguel mensal" : "Valor de venda"}</p>
-            <p className="mt-1 text-4xl font-semibold tabular-nums">{precoImovel(i)}</p>
+            <p className="mt-1 text-4xl font-semibold tabular-nums">{precoImovel({ ...i, precoAluguel: undefined })}</p>
             {i.finalidade === "venda" && (
               <Link href={`/simulador/?valor=${i.preco}&ref=${i.ref}`} className="mt-2 inline-block text-sm text-mar underline underline-offset-4">Simular financiamento</Link>
+            )}
+            {vendaELocacao(i) && (
+              <div className="mt-5 border-t border-linha pt-5">
+                <p className="text-sm text-cinza">Também para alugar · aluguel mensal</p>
+                <p className="mt-1 text-2xl font-semibold tabular-nums">{formatarPreco(i.precoAluguel!)}/mês</p>
+              </div>
             )}
             <dl className="mt-6 space-y-2 border-t border-linha pt-5 text-sm">
               {i.condominio && (<div className="flex justify-between"><dt className="text-cinza">Condomínio</dt><dd className="tabular-nums">{formatarPreco(i.condominio)}/mês</dd></div>)}
@@ -142,7 +152,7 @@ export default async function PaginaImovel({ params }: PageProps<"/imoveis/[slug
               {i.andar && (<div className="flex justify-between"><dt className="text-cinza">Andar</dt><dd className="tabular-nums">{i.andar}º</dd></div>)}
               {i.aceitaFinanciamento && (<div className="flex justify-between"><dt className="text-cinza">Aceita financiamento</dt><dd>{i.aceitaFinanciamento === "sim" ? "Sim" : "Não"}</dd></div>)}
               {i.finalidade === "venda" && i.area > 0 && (<div className="flex justify-between"><dt className="text-cinza">Valor por m²</dt><dd className="tabular-nums">{formatarPreco(Math.round(i.preco / i.area))}</dd></div>)}
-              {i.finalidade === "aluguel" && (<div className="flex justify-between border-t border-linha pt-2 font-medium"><dt>Total mensal</dt><dd className="tabular-nums">{formatarPreco(i.preco + (i.condominio ?? 0) + (i.iptu ?? 0))}</dd></div>)}
+              {(i.finalidade === "aluguel" || vendaELocacao(i)) && (<div className="flex justify-between border-t border-linha pt-2 font-medium"><dt>{vendaELocacao(i) ? "Total mensal do aluguel" : "Total mensal"}</dt><dd className="tabular-nums">{formatarPreco((i.finalidade === "aluguel" ? i.preco : i.precoAluguel!) + (i.condominio ?? 0) + (i.iptu ?? 0))}</dd></div>)}
             </dl>
             <BotaoInteresse refImovel={i.ref} titulo={i.titulo} mensagem={msgInteresse} rotulo="Consultar pelo WhatsApp" className="mt-7 flex w-full items-center justify-center gap-2 rounded-full bg-whats py-4 font-medium text-white transition hover:brightness-110" />
             <a href="#interesse" className="mt-3 flex items-center justify-center rounded-full border border-tinta/25 py-3.5 text-sm font-medium hover:border-tinta">

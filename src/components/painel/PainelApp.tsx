@@ -9,7 +9,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { Cidade, Finalidade, Imovel, Tipo } from "@/data/imoveis";
 import { cidades, tipos } from "@/data/imoveis";
 import { LOCAIS_CHAVES, NO_SITE, STATUS, type DadosPrivados, type StatusImovel } from "@/data/privado-demo";
-import { precoImovel } from "@/lib/site";
+import { atendeFinalidade, precoImovel } from "@/lib/site";
 import { IconeChevron, IconeFechar, IconeLupa, IconeWhatsApp } from "../Icones";
 import { proximaRefDe } from "@/lib/referencia";
 import { reduzirFoto } from "@/lib/foto";
@@ -261,11 +261,14 @@ function Ficha({ inicial, novo, baseSite, siteHash, servidor, aoSalvar, aoExclui
               </div>
               <div className="mt-5 grid gap-4 sm:grid-cols-2">
                 <Campo id="f-tit" rotulo="Título do anúncio" largo><input id="f-tit" className={inp} value={r.pub.titulo} onChange={(e) => pub("titulo", e.target.value)} /></Campo>
-                <Campo id="f-fin" rotulo="Finalidade"><select id="f-fin" className={inp} value={r.pub.finalidade} onChange={(e) => pub("finalidade", e.target.value as Finalidade)}><option value="venda">Venda</option><option value="aluguel">Aluguel</option></select></Campo>
+                <Campo id="f-fin" rotulo="Finalidade"><select id="f-fin" className={inp} value={r.pub.finalidade} onChange={(e) => pub("finalidade", e.target.value as Finalidade)}><option value="venda">Venda (ou venda e locação)</option><option value="aluguel">Só aluguel</option></select></Campo>
                 <Campo id="f-tipo" rotulo="Tipo"><select id="f-tipo" className={inp} value={r.pub.tipo} onChange={(e) => pub("tipo", e.target.value as Tipo)}>{tipos.map((t) => (<option key={t}>{t}</option>))}</select></Campo>
                 <Campo id="f-cid" rotulo="Cidade"><select id="f-cid" className={inp} value={r.pub.cidade} onChange={(e) => pub("cidade", e.target.value as Cidade)}>{cidades.map((c) => (<option key={c.slug}>{c.nome}</option>))}</select></Campo>
                 <Campo id="f-bai" rotulo="Bairro"><input id="f-bai" className={inp} value={r.pub.bairro} onChange={(e) => pub("bairro", e.target.value)} /></Campo>
                 <Campo id="f-preco" rotulo={r.pub.finalidade === "aluguel" ? "Aluguel mensal (R$)" : "Preço de venda (R$)"}><input id="f-preco" inputMode="numeric" className={inp} value={r.pub.preco ? r.pub.preco.toLocaleString("pt-BR") : ""} onChange={(e) => pub("preco", num(e.target.value))} /></Campo>
+                {r.pub.finalidade === "venda" && (
+                  <Campo id="f-aluguel" rotulo="Também para alugar? Aluguel mensal (R$)"><input id="f-aluguel" inputMode="numeric" placeholder="Vazio = só venda" className={inp} value={r.pub.precoAluguel ? r.pub.precoAluguel.toLocaleString("pt-BR") : ""} onChange={(e) => pub("precoAluguel", num(e.target.value) || undefined)} /></Campo>
+                )}
                 <Campo id="f-cond" rotulo="Condomínio (R$/mês, vazio = não mostra)"><input id="f-cond" inputMode="numeric" className={inp} value={r.pub.condominio ? r.pub.condominio.toLocaleString("pt-BR") : ""} onChange={(e) => pub("condominio", num(e.target.value) || undefined)} /></Campo>
                 <Campo id="f-iptu" rotulo="IPTU (R$/mês, vazio = não mostra)"><input id="f-iptu" inputMode="numeric" className={inp} value={r.pub.iptu ? r.pub.iptu.toLocaleString("pt-BR") : ""} onChange={(e) => pub("iptu", num(e.target.value) || undefined)} /></Campo>
                 {["Apartamento", "Cobertura", "Studio"].includes(r.pub.tipo) && (
@@ -410,7 +413,7 @@ export function PainelApp({ imoveis = [], privados = {}, baseSite, siteHash, ser
     const q = busca.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
     return lista.filter(({ pub, priv }) => {
       const alvo = [pub.ref, pub.titulo, pub.bairro, pub.cidade, priv.proprietario, priv.endereco, priv.telefone].join(" ").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
-      return (!q || alvo.includes(q)) && (!status || priv.status === status) && (!finalidade || pub.finalidade === finalidade);
+      return (!q || alvo.includes(q)) && (!status || priv.status === status) && atendeFinalidade(pub, finalidade);
     });
   }, [lista, busca, status, finalidade]);
 

@@ -20,5 +20,18 @@ export function linkWhatsApp(mensagem?: string) {
 export const formatarPreco = (valor: number) =>
   valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
 
-export const precoImovel = (i: { preco: number; finalidade: "venda" | "aluguel" }) =>
-  i.finalidade === "aluguel" ? `${formatarPreco(i.preco)}/mês` : formatarPreco(i.preco);
+type ComPreco = { preco: number; finalidade: "venda" | "aluguel"; precoAluguel?: number };
+
+// Imóvel à venda que também pode ser alugado.
+export const vendaELocacao = (i: ComPreco) => i.finalidade === "venda" && !!i.precoAluguel;
+// Serve para quem procura "venda" ou "aluguel"? (vazio = qualquer)
+export const atendeFinalidade = (i: ComPreco, f?: string | null) =>
+  !f || i.finalidade === f || (f === "aluguel" && vendaELocacao(i));
+// Preço que vale para a finalidade procurada (aluguel de um imóvel de venda e locação = precoAluguel).
+export const precoPara = (i: ComPreco, f?: string | null) =>
+  f === "aluguel" && vendaELocacao(i) ? i.precoAluguel! : i.preco;
+
+export const precoImovel = (i: ComPreco) =>
+  i.finalidade === "aluguel" ? `${formatarPreco(i.preco)}/mês`
+  : vendaELocacao(i) ? `${formatarPreco(i.preco)} ou ${formatarPreco(i.precoAluguel!)}/mês`
+  : formatarPreco(i.preco);

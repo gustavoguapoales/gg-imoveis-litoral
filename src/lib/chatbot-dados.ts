@@ -20,7 +20,7 @@ export function montarDadosChat(imoveis: Imovel[]): DadosChat {
     whatsapp: linkWhatsApp("Olá, Gustavo! Vim pelo assistente do site e gostaria de atendimento."),
     imoveis: imoveis.map((i) => ({
       slug: i.slug, ref: i.ref, titulo: i.titulo, tipo: i.tipo, finalidade: i.finalidade, cidade: i.cidade,
-      cidadeSlug: cidades.find((c) => c.nome === i.cidade)!.slug, bairro: i.bairro, preco: i.preco, precoTexto: precoImovel(i),
+      cidadeSlug: cidades.find((c) => c.nome === i.cidade)!.slug, bairro: i.bairro, preco: i.preco, precoAluguel: i.finalidade === "venda" ? i.precoAluguel : undefined, precoTexto: precoImovel(i),
       dorm: i.dormitorios, suites: i.suites, vagas: i.vagas, area: i.area, vistaMar: i.vistaMar, praia: i.distanciaPraia,
       imagem: i.imagens[0], destaque: i.destaque,
       extras: normalizar([...i.caracteristicas, ...i.lazer, i.resumo].join(" ")),

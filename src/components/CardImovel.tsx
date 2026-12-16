@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Imovel } from "@/data/imoveis";
-import { precoImovel } from "@/lib/site";
+import { formatarPreco, vendaELocacao } from "@/lib/site";
 import { miniatura } from "@/lib/foto";
 import { IconeArea, IconeBanho, IconeCama, IconeSeta, IconeSuite, IconeVaga } from "./Icones";
 
@@ -11,7 +11,8 @@ export function distanciaTexto(m: number) {
   return `${m} m da praia`;
 }
 
-export const rotuloFinalidade = (i: Imovel) => (i.finalidade === "aluguel" ? `${i.tipo} para alugar` : `${i.tipo} à venda`);
+export const rotuloFinalidade = (i: Imovel) =>
+  i.finalidade === "aluguel" ? `${i.tipo} para alugar` : vendaELocacao(i) ? `${i.tipo} à venda ou para alugar` : `${i.tipo} à venda`;
 
 export function Especificacoes({ imovel, compacto = false }: { imovel: Imovel; compacto?: boolean }) {
   const comercial = imovel.tipo === "Sala comercial";
@@ -79,7 +80,7 @@ export function CardImovel({ imovel }: { imovel: Imovel }) {
         />
         <span className="absolute left-3 top-3 flex gap-1.5">
           <span className={`rounded-full px-3 py-1 text-xs font-semibold ${imovel.finalidade === "aluguel" ? "bg-latao text-tinta" : "bg-tinta text-white"}`}>
-            {imovel.finalidade === "aluguel" ? "Aluguel" : "Venda"}
+            {imovel.finalidade === "aluguel" ? "Aluguel" : vendaELocacao(imovel) ? "Venda e aluguel" : "Venda"}
           </span>
           {(imovel.vistaMar || imovel.distanciaPraia > 0) && (
             <span className="rounded-full bg-papel/92 px-3 py-1 text-xs font-medium text-tinta backdrop-blur">
@@ -106,7 +107,8 @@ export function CardImovel({ imovel }: { imovel: Imovel }) {
         <div className="mt-4 flex items-end justify-between gap-4">
           <div>
             <p className="text-xs text-cinza">{rotuloFinalidade(imovel)}</p>
-            <p className="text-xl font-semibold tabular-nums">{precoImovel(imovel)}</p>
+            <p className="text-xl font-semibold tabular-nums">{formatarPreco(imovel.preco)}{imovel.finalidade === "aluguel" && "/mês"}</p>
+            {vendaELocacao(imovel) && <p className="text-sm tabular-nums text-cinza">ou aluguel {formatarPreco(imovel.precoAluguel!)}/mês</p>}
           </div>
           <Link
             href={`/imoveis/${imovel.slug}/`}

@@ -38,6 +38,7 @@ export function validarRegistro(dados: unknown): Registro | string {
   const pub: Imovel = {
     slug: texto(p.slug, 120), ref, titulo: texto(p.titulo, 120).trim(), tipo: p.tipo as Imovel["tipo"], finalidade: p.finalidade,
     cidade: p.cidade as Imovel["cidade"], bairro: texto(p.bairro, 80).trim(), preco: numero(p.preco),
+    precoAluguel: (p.finalidade === "venda" && numero(p.precoAluguel)) || undefined,
     condominio: numero(p.condominio) || undefined, iptu: numero(p.iptu) || undefined, area: numero(p.area, 100000),
     dormitorios: numero(p.dormitorios, 50), suites: numero(p.suites, 50), banheiros: numero(p.banheiros, 50), vagas: numero(p.vagas, 50),
     distanciaPraia: numero(p.distanciaPraia, 100000), vistaMar: !!p.vistaMar, destaque: !!p.destaque,

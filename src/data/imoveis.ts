@@ -14,6 +14,7 @@ export interface Imovel {
   cidade: Cidade;
   bairro: string;
   preco: number; // venda: valor total · aluguel: valor mensal
+  precoAluguel?: number; // venda E locação: aluguel mensal (só quando finalidade = "venda"; vazio = só venda)
   condominio?: number;
   iptu?: number;
   area: number;

@@ -201,7 +201,7 @@ export default async function Inicio() {
         <div className="mt-10">
           <MapaRegioes
             altura="h-[440px] md:h-[520px]"
-            imoveis={imoveis.map(({ slug, titulo, preco, finalidade, bairro, cidade, imagens, regiao }) => ({ slug, titulo, preco, finalidade, bairro, cidade, imagens: imagens.slice(0, 1), regiao }))}
+            imoveis={imoveis.map(({ slug, titulo, preco, precoAluguel, finalidade, bairro, cidade, imagens, regiao }) => ({ slug, titulo, preco, precoAluguel, finalidade, bairro, cidade, imagens: imagens.slice(0, 1), regiao }))}
             cidades={cidades.map((c) => ({ nome: c.nome, slug: c.slug, centro: c.centro, qtd: imoveis.filter((i) => i.cidade === c.nome).length }))}
           />
         </div>

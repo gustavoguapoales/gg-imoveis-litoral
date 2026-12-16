@@ -24,7 +24,7 @@ export const linkImovel = (i: Pick<Imovel, "slug">) => `${SITE.url}/imoveis/${i.
 export const linkCancelar = (token: string) => `${SITE.url}/avise-me/cancelar/?t=${token}`;
 
 // Mensagem pronta para o Gustavo mandar ao cliente.
-export function mensagemCliente(a: Pick<Alerta, "nome" | "token">, i: Pick<Imovel, "titulo" | "bairro" | "cidade" | "preco" | "finalidade" | "slug">) {
+export function mensagemCliente(a: Pick<Alerta, "nome" | "token">, i: Pick<Imovel, "titulo" | "bairro" | "cidade" | "preco" | "precoAluguel" | "finalidade" | "slug">) {
   return [
     `Olá, ${a.nome.split(" ")[0]}! Aqui é o Gustavo, da GG Imóveis Litoral.`,
     `Entrou um imóvel dentro do que você pediu no "Avise-me de novos imóveis":`,
@@ -40,10 +40,14 @@ export async function avisarInteressados(i: Imovel) {
   const r = await env.DB.prepare(
     `SELECT a.* FROM alertas a
      WHERE a.ativo = 1
-       AND (a.cidade IS NULL OR a.cidade = ?) AND (a.tipo IS NULL OR a.tipo = ?) AND (a.finalidade IS NULL OR a.finalidade = ?)
-       AND (a.preco_max IS NULL OR a.preco_max >= ?)
+       AND (a.cidade IS NULL OR a.cidade = ?) AND (a.tipo IS NULL OR a.tipo = ?)
+       AND (
+         (a.finalidade IS NULL AND (a.preco_max IS NULL OR a.preco_max >= ?))
+         OR (a.finalidade = ? AND (a.preco_max IS NULL OR a.preco_max >= ?))
+         OR (? > 0 AND a.finalidade = 'aluguel' AND (a.preco_max IS NULL OR a.preco_max >= ?))
+       )
        AND NOT EXISTS (SELECT 1 FROM alertas_avisos v WHERE v.alerta_id = a.id AND v.ref = ?)`,
-  ).bind(i.cidade, i.tipo, i.finalidade, i.preco, i.ref).all<Alerta>();
+  ).bind(i.cidade, i.tipo, i.preco, i.finalidade, i.preco, i.precoAluguel ?? 0, i.precoAluguel ?? 0, i.ref).all<Alerta>();
   if (!r.results.length) return 0;
   await env.DB.batch(r.results.map((a) => env.DB.prepare("INSERT OR IGNORE INTO alertas_avisos (alerta_id, ref) VALUES (?, ?)").bind(a.id, i.ref)));
 

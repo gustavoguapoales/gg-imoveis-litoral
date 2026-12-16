@@ -6,7 +6,7 @@
 export type LinkChat = { rotulo: string; href: string; externo?: boolean };
 export type ImovelChat = {
   slug: string; ref: string; titulo: string; tipo: string; finalidade: "venda" | "aluguel";
-  cidade: string; cidadeSlug: string; bairro: string; preco: number; precoTexto: string;
+  cidade: string; cidadeSlug: string; bairro: string; preco: number; precoAluguel?: number; precoTexto: string;
   dorm: number; suites: number; vagas: number; area: number; vistaMar: boolean; praia: number; imagem: string; destaque: boolean;
   extras: string; // características e lazer, normalizados, para buscas como "com piscina"
 };
@@ -145,10 +145,10 @@ function descrever(d: DadosChat, f: Filtros) {
 
 function filtrar(lista: ImovelChat[], f: Filtros) {
   return lista.filter((i) =>
-    (!f.finalidade || i.finalidade === f.finalidade) && (!f.cidade || i.cidadeSlug === f.cidade) &&
+    (!f.finalidade || i.finalidade === f.finalidade || (f.finalidade === "aluguel" && !!i.precoAluguel)) && (!f.cidade || i.cidadeSlug === f.cidade) &&
     (!f.bairro || normalizar(i.bairro) === normalizar(f.bairro)) && (!f.tipo || i.tipo === f.tipo) &&
     (!f.dorm || i.dorm >= f.dorm) && (!f.suites || i.suites >= f.suites) && (!f.vagas || i.vagas >= f.vagas) &&
-    (!f.preco || i.preco <= f.preco) && (!f.vista || i.vistaMar) && (!f.praia || i.praia <= f.praia) &&
+    (!f.preco || (f.finalidade === "aluguel" && i.precoAluguel ? i.precoAluguel : i.preco) <= f.preco) && (!f.vista || i.vistaMar) && (!f.praia || i.praia <= f.praia) &&
     (!f.extras || f.extras.every((e) => i.extras.includes(e))));
 }
 

@@ -10,7 +10,7 @@ import { CampoValor } from "./CampoValor";
 import { MapaRegioes } from "./MapaRegioes";
 import { FormAviseMe } from "./FormAviseMe";
 import { IconeWhatsApp } from "./Icones";
-import { linkWhatsApp } from "@/lib/site";
+import { atendeFinalidade, linkWhatsApp, precoPara } from "@/lib/site";
 
 const ORDENS = [
   { valor: "", rotulo: "Mais recentes" },
@@ -51,15 +51,15 @@ export function ListaImoveis({ imoveis }: { imoveis: Imovel[] }) {
     const finalidade = f.finalidade || (f.preco ? "venda" : "");
     const r = imoveis.filter(
       (i) =>
-        (!finalidade || i.finalidade === finalidade) &&
+        atendeFinalidade(i, finalidade) &&
         (!cidadeNome || i.cidade === cidadeNome) &&
         (!f.tipo || i.tipo === f.tipo) &&
         (!f.dorm || i.dormitorios >= Number(f.dorm)) &&
-        (!f.preco || i.preco <= Number(f.preco)) &&
+        (!f.preco || precoPara(i, finalidade) <= Number(f.preco)) &&
         (!f.vista || i.vistaMar),
     );
-    if (f.ordem === "menor") r.sort((a, b) => a.preco - b.preco);
-    if (f.ordem === "maior") r.sort((a, b) => b.preco - a.preco);
+    if (f.ordem === "menor") r.sort((a, b) => precoPara(a, finalidade) - precoPara(b, finalidade));
+    if (f.ordem === "maior") r.sort((a, b) => precoPara(b, finalidade) - precoPara(a, finalidade));
     if (f.ordem === "praia") r.sort((a, b) => (a.distanciaPraia || 1e9) - (b.distanciaPraia || 1e9)); // 0 = não informado: vai para o fim
     return r;
   }, [imoveis, f.finalidade, f.cidade, f.tipo, f.dorm, f.preco, f.vista, f.ordem]);
