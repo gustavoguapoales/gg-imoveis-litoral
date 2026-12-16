@@ -5,7 +5,7 @@
 // ficam só neste navegador. A versão real (modo servidor) usa senha e o banco Cloudflare D1.
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useEffectEvent, useMemo, useState } from "react";
 import type { Cidade, Finalidade, Imovel, Tipo } from "@/data/imoveis";
 import { cidades, tipos } from "@/data/imoveis";
 import { LOCAIS_CHAVES, NO_SITE, STATUS, type DadosPrivados, type StatusImovel } from "@/data/privado-demo";
@@ -125,8 +125,8 @@ function Ficha({ inicial, novo, baseSite, siteHash, servidor, aoSalvar, aoExclui
     return () => { document.removeEventListener("keydown", esc); document.body.style.overflow = ""; };
   }, [aoFechar]);
 
-  async function adicionarFotos(arquivos: FileList | null) {
-    if (!arquivos) return;
+  async function adicionarFotos(arquivos: FileList | File[] | null) {
+    if (!arquivos || !arquivos.length) return;
     if (servidor) {
       const lista = Array.from(arquivos).slice(0, 10);
       for (const [k, f] of lista.entries()) {
@@ -153,6 +153,37 @@ function Ficha({ inicial, novo, baseSite, siteHash, servidor, aoSalvar, aoExclui
       leitor.onload = () => setR((x) => ({ ...x, pub: { ...x.pub, imagens: [...x.pub.imagens, String(leitor.result)] } }));
       leitor.readAsDataURL(f);
     });
+  }
+
+  // Colar foto (Ctrl+V no computador): funciona com a ficha do imóvel aberta, em qualquer lugar fora dos campos de texto.
+  const aoColar = useEffectEvent((e: ClipboardEvent) => {
+    const fotos = Array.from(e.clipboardData?.files ?? []).filter((f) => f.type.startsWith("image/"));
+    if (!fotos.length) return; // texto comum: deixa colar normalmente
+    e.preventDefault();
+    adicionarFotos(fotos);
+  });
+  useEffect(() => {
+    const ouvir = (e: ClipboardEvent) => aoColar(e);
+    document.addEventListener("paste", ouvir);
+    return () => document.removeEventListener("paste", ouvir);
+  }, []);
+
+  // Botão "Colar foto" (celular e computador): lê a imagem copiada na área de transferência.
+  async function colarFoto() {
+    setErro("");
+    try {
+      if (!navigator.clipboard?.read) throw new Error("sem suporte");
+      const itens = await navigator.clipboard.read();
+      const fotos: File[] = [];
+      for (const item of itens) {
+        const tipo = item.types.find((t) => t.startsWith("image/"));
+        if (tipo) fotos.push(new File([await item.getType(tipo)], `colada.${tipo.split("/")[1]}`, { type: tipo }));
+      }
+      if (!fotos.length) return setErro("Não achei foto copiada. Copie a foto (segure em cima dela e toque em \"Copiar\") e tente de novo.");
+      await adicionarFotos(fotos);
+    } catch {
+      setErro("Não consegui colar por este botão neste aparelho. No computador, copie a foto e aperte Ctrl+V com a ficha aberta. No celular, salve a foto e use \"+ Fotos\".");
+    }
   }
 
   // acao "publicar": coloca no site (Disponível). "retirar": volta para Rascunho (sai do site).
@@ -304,9 +335,15 @@ function Ficha({ inicial, novo, baseSite, siteHash, servidor, aoSalvar, aoExclui
                         </div>
                       </div>
                     ))}
-                    <label htmlFor="f-fotos" className="grid h-24 w-32 cursor-pointer place-items-center rounded-sm border border-dashed border-mar text-xs font-medium text-mar hover:bg-nevoa">+ Fotos
+                    <label htmlFor="f-fotos"
+                      onDragOver={(e) => { if (e.dataTransfer.types.includes("Files")) e.preventDefault(); }}
+                      onDrop={(e) => { if (e.dataTransfer.files.length) { e.preventDefault(); adicionarFotos(Array.from(e.dataTransfer.files).filter((f) => f.type.startsWith("image/"))); } }}
+                      className="grid h-24 w-32 cursor-pointer place-items-center rounded-sm border border-dashed border-mar text-center text-xs font-medium text-mar hover:bg-nevoa">+ Fotos
                       <input id="f-fotos" type="file" accept="image/*" multiple className="sr-only" onChange={(e) => adicionarFotos(e.target.files)} />
                     </label>
+                    <button type="button" onClick={colarFoto} className="grid h-24 w-32 place-items-center rounded-sm border border-dashed border-mar px-2 text-center text-xs font-medium text-mar hover:bg-nevoa">
+                      Colar foto<span className="block text-[10px] font-normal text-cinza">ou Ctrl+V</span>
+                    </button>
                   </div>
                 </div>
               </div>
