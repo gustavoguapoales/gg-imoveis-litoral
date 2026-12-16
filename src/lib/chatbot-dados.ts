@@ -101,7 +101,7 @@ export function montarDadosChat(imoveis: Imovel[]): DadosChat {
       {
         id: "condominio",
         chaves: ["condomin", "iptu", "despesas", "custo mensal", "gastos"],
-        texto: "Em cada anúncio aparecem o valor do condomínio e do IPTU. Nos imóveis para alugar, o site também mostra o total mensal (aluguel + condomínio + IPTU).",
+        texto: "Em cada anúncio aparecem o valor do condomínio e do IPTU. Nos imóveis para alugar, o valor anunciado é o pacote do aluguel, com condomínio e IPTU já incluídos.",
         links: [{ rotulo: "Ver imóveis", href: "/imoveis/" }],
       },
       {

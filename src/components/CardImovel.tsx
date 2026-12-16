@@ -109,6 +109,7 @@ export function CardImovel({ imovel }: { imovel: Imovel }) {
             <p className="text-xs text-cinza">{rotuloFinalidade(imovel)}</p>
             <p className="text-xl font-semibold tabular-nums">{formatarPreco(imovel.preco)}{imovel.finalidade === "aluguel" && "/mês"}</p>
             {vendaELocacao(imovel) && <p className="text-sm tabular-nums text-cinza">ou aluguel {formatarPreco(imovel.precoAluguel!)}/mês</p>}
+            {(imovel.finalidade === "aluguel" || vendaELocacao(imovel)) && <p className="text-[11px] text-cinza">Pacote do aluguel (condomínio e IPTU incluídos)</p>}
           </div>
           <Link
             href={`/imoveis/${imovel.slug}/`}

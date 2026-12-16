@@ -60,7 +60,8 @@ WhatsApp (13) 99777-1730. Atende Santos, São Vicente, Praia Grande, Guarujá, B
   ao salvar, a capa vira sempre a 1ª foto real (`validar.ts`). Itanhaém: reais = fotos 4:3 do celular + drone; o resto marcado como ilustrativa.
 - **Venda e locação no mesmo imóvel** (16/12/2026): finalidade `venda` + `pub.precoAluguel` (aluguel mensal; vazio = só venda).
   Helpers em `src/lib/site.ts` (`vendaELocacao`, `atendeFinalidade`, `precoPara`): aparece nos filtros de venda E de aluguel, card "Venda e aluguel",
-  página com os dois preços e "Total mensal do aluguel"; Avise-me de aluguel também casa; planilha mostra "Venda e locação".
+  página com os dois preços; Avise-me de aluguel também casa; planilha mostra "Venda e locação".
+- **Aluguel = PACOTE** (16/12/2026): o valor de aluguel (`preco` em aluguel e `precoAluguel`) já inclui condomínio e IPTU; o site escreve "Pacote do aluguel (condomínio e IPTU incluídos)" e não soma nada.
 - **Tipos "Galpão" e "Terreno"** (16/12/2026): em `tipos`; `ehComercial()` (Sala comercial, Galpão, Terreno) esconde dormitórios/suítes; Terreno mostra "Área do terreno".
 - **Campos novos no anúncio:** `iptu`, `andar`, `aceitaFinanciamento` (sim/nao). Vazio = não aparece. Nunca preencher sem o Gustavo informar.
   "Frente mar" nunca é deduzido; distância 0 = não informada. Lazer em casa de rua aparece como "Área de lazer do imóvel".
