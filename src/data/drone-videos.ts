@@ -7,8 +7,8 @@ export type VideoDrone = { arquivo: string; titulo: string; duracao: string };
 export type GrupoDrone = { titulo: string; texto: string; videos: VideoDrone[] };
 
 export const ABERTURA = {
-  video: "/midia/drone/abertura-v1.mp4", // vídeo 2 (praia e orla), primeiros 10 segundos
-  capa: "/midia/drone/abertura-v1.jpg",
+  video: "/midia/drone/abertura-v2.mp4", // vídeo 2 (praia, prédios e serra) quase inteiro, 31 s; o fim se funde com o começo para o loop não dar pulo
+  capa: "/midia/drone/abertura-v2.jpg",
   capaPequena: "/midia/drone/abertura-800-v1.jpg",
 };
 

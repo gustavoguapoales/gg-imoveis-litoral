@@ -74,7 +74,7 @@ WhatsApp (13) 99777-1730. Atende Santos, São Vicente, Praia Grande, Guarujá, B
 - **Colar foto no painel** (16/12/2026): Ctrl+V com a ficha aberta (listener `paste` no documento), botão "Colar foto" (`navigator.clipboard.read`) e arrastar arquivos para "+ Fotos". Passa por `reduzirFoto` (marca d'água).
 - **Miniaturas:** R2 `miniaturas/<chave>` (640 px), servidas em `/midia/<chave>?m=1` (cai na original se faltar). O painel envia junto.
 - **Fotos das cidades:** padronizadas 3:2 (≤1600 px) + versão `-800.jpg` para cards. Originais em backup só na sessão.
-- **Página de drone com vídeos reais** (18/12/2026): abertura em loop = vídeo 2 (praia e orla), 0–10 s (`drone/abertura-v1.mp4`, capa `abertura-v1.jpg`);
+- **Página de drone com vídeos reais** (18/12/2026): abertura em loop = vídeo 2 (praia, prédios e serra), 31 s com o fim fundido ao começo (`drone/abertura-v2.mp4`, 4,4 MB, capa `abertura-v2.jpg`);
   9 exemplos em 3 grupos (lista em `src/data/drone-videos.ts`, componentes `src/components/VideosDrone.tsx`; o vídeo só baixa ao tocar).
   Arquivos no R2 em `drone/<nome>-v1.mp4|webp` (720p H.264 CRF 29, sem som, logo gravado no canto; ~42 MB no total), servidos por `/midia/drone/...`
   com suporte a Range. Os originais do Gustavo são 720p (vieram da galeria); se ele mandar 1080p, subir como `-v2` e trocar na lista.
