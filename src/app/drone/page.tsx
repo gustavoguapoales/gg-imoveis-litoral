@@ -4,12 +4,16 @@ import Link from "next/link";
 import { AgendarDrone } from "@/components/AgendarDrone";
 import { IconeCheck, IconeWhatsApp } from "@/components/Icones";
 import { linkDrone } from "@/lib/drone";
+import { ExemploDrone, VideoFundo } from "@/components/VideosDrone";
+import { ABERTURA, GRUPOS_DRONE } from "@/data/drone-videos";
+
+const DESCRICAO = "Fotos e vídeos aéreos com drone de imóveis, terrenos, obras e da região no litoral paulista. Veja exemplos reais do meu trabalho e peça orçamento pelo WhatsApp.";
 
 export const metadata: Metadata = {
   title: "Fotos e vídeos com drone no litoral paulista",
-  description: "Fotos e vídeos aéreos com drone de imóveis, terrenos, condomínios e da região no litoral paulista, para valorizar o anúncio e mostrar localização e entorno. Peça orçamento pelo WhatsApp.",
+  description: DESCRICAO,
   alternates: { canonical: "/drone/" },
-  openGraph: og("Fotos e vídeos com drone no litoral paulista", "Fotos e vídeos aéreos com drone de imóveis, terrenos, condomínios e da região no litoral paulista, para valorizar o anúncio e mostrar localização e entorno. Peça orçamento pelo WhatsApp.", "/drone/", "/cidades/guaruja-aerea.jpg"),
+  openGraph: og("Fotos e vídeos com drone no litoral paulista", DESCRICAO, "/drone/", ABERTURA.capa),
 };
 
 const O_QUE = [
@@ -31,24 +35,58 @@ const ETAPAS = [
 export default function PaginaDrone() {
   return (
     <div className="pb-28">
-      <section className="relative isolate overflow-hidden bg-tinta pb-16 pt-40 text-white md:pb-20 md:pt-48">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/cidades/guaruja-aerea.jpg" alt="Vista aérea da Praia da Enseada, no Guarujá" className="absolute inset-0 -z-10 h-full w-full object-cover" />
-        <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(4,34,43,0.92)_0%,rgba(4,34,43,0.6)_55%,rgba(4,34,43,0.25)_100%)]" />
-        <div className="container-site">
+      <section className="relative isolate flex min-h-[88svh] items-end overflow-hidden bg-tinta pb-14 pt-36 text-white md:min-h-[92vh] md:pb-20">
+        <VideoFundo src={ABERTURA.video} capa={ABERTURA.capa} className="absolute inset-0 -z-20 h-full w-full object-cover" />
+        <div className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(4,34,43,0.55)_0%,rgba(4,34,43,0.08)_30%,rgba(4,34,43,0.2)_55%,rgba(4,34,43,0.82)_100%)] md:bg-[linear-gradient(90deg,rgba(4,34,43,0.8)_0%,rgba(4,34,43,0.45)_45%,rgba(4,34,43,0.05)_80%),linear-gradient(180deg,rgba(4,34,43,0.45)_0%,transparent_30%)]" />
+        <div className="container-site w-full">
           <p className="rotulo text-[#ffd24d]">Serviço de drone · GG Imóveis Litoral</p>
-          <h1 className="mt-3 max-w-2xl font-display text-5xl leading-tight md:text-6xl">Fotos e vídeos com drone no litoral paulista</h1>
-          <p className="mt-6 max-w-lg text-lg leading-relaxed text-white/85">
-            Imagens aéreas de imóveis, terrenos, condomínios e da região, para valorizar o anúncio e mostrar a localização e tudo o que está em volta.
+          <h1 className="mt-3 max-w-2xl font-display text-[2.6rem] leading-[1.08] drop-shadow-[0_2px_12px_rgba(0,0,0,0.35)] sm:text-5xl md:text-6xl">Fotos e vídeos com drone no litoral paulista</h1>
+          <p className="mt-5 max-w-lg text-lg leading-relaxed text-white/90 drop-shadow-[0_1px_8px_rgba(0,0,0,0.4)]">
+            Imagens aéreas de imóveis, terrenos, obras e da região, para valorizar o anúncio e mostrar a localização e tudo o que está em volta.
           </p>
-          <a href={linkDrone()} target="_blank" rel="noopener" className="mt-9 inline-flex items-center gap-2 rounded-full bg-whats px-7 py-4 text-lg font-medium text-white transition hover:brightness-110">
-            <IconeWhatsApp /> Pedir orçamento no WhatsApp
-          </a>
-          <p className="mt-10 text-[11px] text-white/55">Foto de fundo ilustrativa: Praia da Enseada, Guarujá, por Boris Karpuk (CC BY-SA 3.0). <Link href="/creditos/" className="underline">Créditos</Link></p>
+          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
+            <a href={linkDrone()} target="_blank" rel="noopener" className="inline-flex items-center gap-2 rounded-full bg-whats px-7 py-4 text-lg font-medium text-white shadow-lg transition hover:brightness-110">
+              <IconeWhatsApp /> Pedir orçamento no WhatsApp
+            </a>
+            <a href="#trabalhos" className="text-sm font-medium text-white/90 underline-offset-4 hover:underline">Ver exemplos do meu trabalho ↓</a>
+          </div>
+          <div className="mt-10 flex items-center gap-3 text-xs text-white/70">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/marca/logo-clara.png" alt="GG Imóveis Litoral" width={980} height={410} className="h-7 w-auto opacity-80" />
+            <span>ggimoveislitoral.com · vídeo feito por mim com drone</span>
+          </div>
         </div>
       </section>
 
-      <section className="container-site py-16 md:py-20">
+      <section id="trabalhos" className="container-site scroll-mt-24 py-16 md:py-20">
+        <p className="rotulo text-latao-escuro">Veja meu trabalho</p>
+        <h2 className="mt-3 max-w-2xl font-display text-4xl leading-tight">Exemplos de vídeos com drone</h2>
+        <p className="mt-4 max-w-xl text-cinza">Vídeos reais que eu filmei. Toque em um vídeo para assistir.</p>
+        <div className="mt-12 space-y-14">
+          {GRUPOS_DRONE.map((g) => (
+            <div key={g.titulo}>
+              <div className="flex flex-col gap-1 border-b border-linha pb-3 md:flex-row md:items-end md:justify-between">
+                <h3 className="font-display text-2xl md:text-3xl">{g.titulo}</h3>
+                <p className="max-w-md text-sm text-cinza">{g.texto}</p>
+              </div>
+              <div className={`mt-6 grid gap-x-6 gap-y-8 sm:grid-cols-2 ${g.videos.length % 3 === 0 ? "lg:grid-cols-3" : g.videos.length >= 4 ? "lg:grid-cols-4" : ""}`}>
+                {g.videos.map((v) => (<ExemploDrone key={v.arquivo} video={v} />))}
+              </div>
+            </div>
+          ))}
+        </div>
+        <div className="mt-16 flex flex-col items-start gap-5 rounded-sm bg-tinta p-7 text-white md:flex-row md:items-center md:justify-between md:p-10">
+          <div>
+            <h2 className="font-display text-3xl leading-tight md:text-4xl">Quer fotos e vídeos assim do seu imóvel?</h2>
+            <p className="mt-2 text-white/75">Me chame no WhatsApp (13) 99777-1730. A mensagem já vai pronta sobre o serviço de drone.</p>
+          </div>
+          <a href={linkDrone()} target="_blank" rel="noopener" className="inline-flex shrink-0 items-center gap-2 rounded-full bg-whats px-7 py-4 text-lg font-medium text-white transition hover:brightness-110">
+            <IconeWhatsApp /> Pedir orçamento
+          </a>
+        </div>
+      </section>
+
+      <section className="container-site border-t border-linha py-16 md:py-20">
         <p className="rotulo text-latao-escuro">O que eu ofereço</p>
         <h2 className="mt-3 max-w-2xl font-display text-4xl leading-tight">Imagens aéreas que mostram o que a foto do chão não mostra</h2>
         <ul className="mt-10 grid gap-px overflow-hidden rounded-sm bg-linha sm:grid-cols-2 lg:grid-cols-4">
@@ -94,7 +132,7 @@ export default function PaginaDrone() {
           <div>
             <h2 className="font-display text-3xl">Pedir orçamento</h2>
             <p className="mt-3 text-cinza">
-              Escolha o que será filmado e o local. A mensagem abre pronta no WhatsApp ({"(13) 99777-1730"}) e eu respondo com o valor e as datas.
+              Escolha o que será filmado e o local. A mensagem abre pronta no WhatsApp, no {"(13) 99777-1730"}, e eu respondo com o valor e as datas.
             </p>
           </div>
           <AgendarDrone />

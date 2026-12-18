@@ -74,6 +74,11 @@ WhatsApp (13) 99777-1730. Atende Santos, São Vicente, Praia Grande, Guarujá, B
 - **Colar foto no painel** (16/12/2026): Ctrl+V com a ficha aberta (listener `paste` no documento), botão "Colar foto" (`navigator.clipboard.read`) e arrastar arquivos para "+ Fotos". Passa por `reduzirFoto` (marca d'água).
 - **Miniaturas:** R2 `miniaturas/<chave>` (640 px), servidas em `/midia/<chave>?m=1` (cai na original se faltar). O painel envia junto.
 - **Fotos das cidades:** padronizadas 3:2 (≤1600 px) + versão `-800.jpg` para cards. Originais em backup só na sessão.
+- **Página de drone com vídeos reais** (18/12/2026): abertura em loop = vídeo 2 (praia e orla), 0–10 s (`drone/abertura-v1.mp4`, capa `abertura-v1.jpg`);
+  9 exemplos em 3 grupos (lista em `src/data/drone-videos.ts`, componentes `src/components/VideosDrone.tsx`; o vídeo só baixa ao tocar).
+  Arquivos no R2 em `drone/<nome>-v1.mp4|webp` (720p H.264 CRF 29, sem som, logo gravado no canto; ~42 MB no total), servidos por `/midia/drone/...`
+  com suporte a Range. Os originais do Gustavo são 720p (vieram da galeria); se ele mandar 1080p, subir como `-v2` e trocar na lista.
+  Drive: ambiente libera drive.google.com e drive.usercontent.google.com (baixa arquivo compartilhado por link; o conector só baixa até 10 MB).
 - **Compartilhamento:** `src/lib/meta.ts` → `og()` com foto real em todas as páginas.
 
 ## Ferramentas desta sessão na nuvem
@@ -129,7 +134,7 @@ O Gustavo vai completando aos poucos. Lembrar dele no início das sessões do qu
 - [x] Páginas por cidade (Santos, São Vicente, Praia Grande, Guarujá, Mongaguá, Itanhaém) (16/12/2026)
 - [ ] Seção "Sobre o Gustavo" (falta foto profissional + 3–4 dados: tempo de atuação, cidades que conhece etc.)
 - [ ] Depoimentos de clientes (2–3, com autorização)
-- [ ] Vídeo de drone próprio na abertura do site
+- [ ] Vídeo de drone próprio na abertura do site (página /drone/ já tem vídeos reais desde 18/12/2026; falta a abertura da home e versões 1080p)
 - [x] Simulador de financiamento (16/12/2026)
 - [x] Mapa na busca (localização aproximada, sem endereço) (16/12/2026). FALTA o Gustavo marcar no painel o ponto dos imóveis atuais
 - [x] "Avise-me de novos imóveis" (cliente deixa WhatsApp + o que procura) (16/12/2026)
