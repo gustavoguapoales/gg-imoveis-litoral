@@ -126,6 +126,14 @@ export function BuscaRapida() {
           <IconeWhatsApp /> Ver preço
         </a>
       </div>
+      {aba === "drone" && (
+      <Link
+        href="/drone/#trabalhos"
+        className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-white underline-offset-4 hover:underline"
+      >
+        ▶ Ver meus vídeos com drone <IconeSeta width={15} height={15} />
+      </Link>
+      )}
     </form>
   );
 }
